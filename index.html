@@ -6737,8 +6737,11 @@ function fxSign(key,r){var msg=['fx1',r.match,r.side||'',r.a,r.b,r.k,r.d,r.hs,r.
  return fxSha(k.map(function(x){return x^92}).concat(fxSha(k.map(function(x){return x^54}).concat(fxBytes(msg))))).map(function(x){return(256+x).toString(16).slice(1)}).join('')}
 var Q;try{Q=new URLSearchParams(location.search)}catch(e){return}
 var mode=Q.get('faceit'),LS={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var GVER='2026.11.28-4';try{localStorage.setItem('fx_game_version',JSON.stringify(GVER))}catch(e){}
+var GVER='2026.11.28-6';try{localStorage.setItem('fx_game_version',JSON.stringify(GVER))}catch(e){}
 var LANG=Q.get('lang')||'uk',TXT={
+ ranked:['Почати рейтингову гру (Faceit)','Start ranked match (Faceit)','Rozpocznij mecz rankingowy (Faceit)','Ranglistenspiel starten (Faceit)','Spustit hodnocený zápas (Faceit)'],
+ info:['Закладка · рівень {0} · до 7 перемог','Bomb defusal · level {0} · first to 7','Bomba · poziom {0} · do 7 wygranych','Bombe · Level {0} · bis 7 Siege','Bomba · úroveň {0} · do 7 výher'],
+ infomp:['Кімната {0} · до 5 перемог · {1}','Room {0} · first to 5 · {1}','Pokój {0} · do 5 wygranych · {1}','Raum {0} · bis 5 Siege · {1}','Místnost {0} · do 5 výher · {1}'],
  title:['FragX Faceit','FragX Faceit','FragX Faceit','FragX Faceit','FragX Faceit'],
  link:['Передати акаунт у Faceit','Send account to Faceit','Wyślij konto do Faceit','Konto an Faceit senden','Odeslat účet do Faceit'],
  noacc:['Увійди або створи акаунт у профілі гри.','Log in or create an account in your game profile.','Zaloguj się lub załóż konto w profilu gry.','Melde dich im Spielprofil an.','Přihlas se v herním profilu.'],
@@ -6817,28 +6820,38 @@ function report(adm){FX.sent=true;if(adm||FX.taint||cheats()){show(L('taint'));b
   setTimeout(function(){back('fxres='+encodeURIComponent(code))},7000);
   var i=document.createElement('input');i.readOnly=true;i.value=code;i.setAttribute('aria-label',L('code'));i.title=L('code');i.style.cssText='width:100%;margin-top:6px;background:#0d0e11;color:#8d93a0;border:1px solid #2b2f37;border-radius:6px;padding:6px';i.onclick=function(){i.select()};row.appendChild(i)}
 
-function startGame(){box.setAttribute('data-off','');
+/* Меню матчу Faceit: замість вибору режиму картка рейтингової гри, старт тільки кнопкою «Грати» */
+var st=document.getElementById('start'),origStart=st.onclick,armed=false,idle=0;
+function startGame(){if(started||FX.sent||connBusy||sideSel)return;armed=true;idle=0;if(box)box.setAttribute('data-off','');
   if(PVP){var want=SIDE==='a'?'T':'CT',oSide=sideSelect;sideSelect=function(cb){sideSelect=oSide;oSide(cb);setTimeout(function(){sdPick(want)},400)};mpPlay()}
-  else{CFG.gm='bomb';var oS=sideSelect;sideSelect=function(cb){sideSelect=oS;oS(cb);setTimeout(function(){sdPick(Math.random()<.5?'T':'CT')},400)};document.getElementById('start').click()}}
+  else{CFG.gm='bomb';applyMode();var oS=sideSelect;sideSelect=function(cb){sideSelect=oS;oS(cb);setTimeout(function(){sdPick(Math.random()<.5?'T':'CT')},400)};origStart.call(st)}}
+st.onclick=function(e){if(armed||started||FX.sent)return origStart.call(st,e);startGame()};
 
-function manual(){show(L('match',LVL));btn(L('play'),startGame);btn(L('back'),function(){back('')},true)}
-if(!PVP){manual();
-  /* автозапуск матчу: кнопка «Грати» лишається запасною, якщо гра не стартувала */
-  var tries=0,ia=setInterval(function(){
-    if(started||FX.sent){clearInterval(ia);return}
-    if(++tries<3||connBusy||sideSel)return;
-    clearInterval(ia);startGame();
-    setTimeout(function(){if(!started&&!FX.sent){box.removeAttribute('data-off');manual()}},9000)},600);
-  return}
-var t0=Date.now(),joined=false,state='';
-var autoGo=false;
-function paint(s){if(s===state)return;state=s;show(L('mp',ROOM.toUpperCase())+' · '+L(s));if(s==='ready'||s==='wait')btn(L('play'),startGame);btn(L('back'),function(){back('')},true);
-  if(s==='ready'&&!autoGo){autoGo=true;setTimeout(function(){if(!started&&!FX.sent)startGame()},1500)}}
-paint('conn');
-var iv2=setInterval(function(){if(started||FX.sent){clearInterval(iv2);return}
-  if(!MP.api){if(Date.now()-t0>20000)paint('off');return}
-  if(!joined){joined=true;Promise.resolve(mpJoin(ROOM,SIDE==='a')).then(function(){if(!MP.room){joined=false;return}if(SIDE==='a')mpSetCfg('md','bomb')});return}
-  if(MP.room)paint(Object.keys(MP.rp).length?'ready':'wait')},1000);
+var css=document.createElement('style');css.textContent=
+ '#fxCard{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 74px);width:min(330px,calc(100vw - 48px));box-sizing:border-box;display:none;align-items:center;gap:10px;padding:9px 12px;color:var(--fg);background:rgba(8,6,4,.9);border:2px solid #ff5500;border-radius:3px;z-index:2;text-align:left}'+
+ '#fxCard svg{flex:none;width:30px;height:30px;fill:#ff5500}#fxCard span{flex:1;min-width:0}#fxCard b{display:block;font-size:16px;line-height:1.15;text-transform:uppercase}#fxCard small{display:block;font-size:12px;opacity:.7;margin-top:2px}'+
+ '#fxCard button{flex:none;width:30px;height:30px;font:inherit;color:inherit;background:transparent;border:1px solid rgba(241,230,207,.35);border-radius:3px;cursor:pointer}'+
+ 'body.fxq #fxCard{display:flex}body.fxq #modeBtn,body.fxq #menuTeams{display:none!important}body.started #fxCard,body.sidesel #fxCard,body.setopen #fxCard,body.pzon #fxCard{display:none!important}'+
+ 'body.fxq #start{background:#ff5500;color:#fff}';
+document.head.appendChild(css);
+var card=document.createElement('div');card.id='fxCard';
+card.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.3 4.9A5 5 0 0 1 13 15.9V18h4v3H7v-3h4v-2.1a5 5 0 0 1-3.7-3A5 5 0 0 1 3 8V5h4zM5 7v1a3 3 0 0 0 2 2.8V7zm12 0v3.8A3 3 0 0 0 19 8V7z"/></svg><span><b></b><small></small></span><button type="button">✕</button>';
+st.parentNode.insertBefore(card,st);
+card.querySelector('b').textContent=L('ranked');
+var sub=card.querySelector('small'),x=card.querySelector('button');x.title=L('back');x.setAttribute('aria-label',L('back'));x.onclick=function(){back('')};
+if(!PVP)sub.textContent=L('info',LVL);
+var t0=Date.now(),joined=false;
+function tick(){
+  document.body.classList.toggle('fxq',!FX.sent);
+  /* матч не стартував (скасовано або помилка підключення): кнопка знову готова */
+  if(armed&&!started&&!connBusy&&!sideSel){if(++idle>=4){armed=false;idle=0}}else idle=0;
+  if(!PVP||FX.sent||started)return;
+  var s='conn';
+  if(!MP.api){if(Date.now()-t0>20000)s='off'}
+  else if(!joined){joined=true;Promise.resolve(mpJoin(ROOM,SIDE==='a')).then(function(){if(!MP.room){joined=false;return}if(SIDE==='a')mpSetCfg('md','bomb')})}
+  else if(MP.room)s=Object.keys(MP.rp).length?'ready':'wait';
+  sub.textContent=L('infomp',ROOM.toUpperCase(),L(s))}
+tick();setInterval(tick,1000);
 })();
 </script>
 </body>
