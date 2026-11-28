@@ -979,7 +979,7 @@ function recordMatch(res){const s=STS(),k=S_.k,en=enemy(),rw=SC[team],rl=SC[en],
   return{xp,before,after,coins,lvUp}}
 function profHtml(){const s=STS(),L=lvOf(s.xp),k=s.k,d=s.dt,wr=s.m?Math.round(s.w/s.m*100):0,rk=rkIdx(CFG.elo);
   return '<div class="prof"><div class="lv"><div class="lvb">'+L.lv+'</div><div class="lvt"><b>'+t('lvl')+' '+L.lv+'</b><small>'+(L.lv>=100?t('lvl_max'):L.cur+' / '+L.need+' XP')+'</small><div class="exb"><i style="width:'+L.pct+'%"></i></div></div></div>'
-   +'<h4>'+t('st_t')+'</h4><div class="stg">'+[[t('st_m'),s.m],[t('st_w'),s.w+' \u00b7 '+wr+'%'],[t('st_l'),s.l],[t('st_ace'),s.ace||0],[t('st_cl'),s.cl||0],[t('en_k'),k],[t('en_dt'),d],[t('en_kd'),(d?k/d:k).toFixed(2)],[t('en_h'),s.hs+' ('+(k?Math.round(s.hs/k*100):0)+'%)'],[t('en_j'),s.jk],['ELO',CFG.elo+' \u00b7 '+t('rk'+rk)],[t('cn_n'),CFG.coins||0]].map(a=>'<div><b>'+a[1]+'</b><small>'+a[0]+'</small></div>').join('')+'</div></div>'}
+   +'<h4>'+t('st_t')+'</h4><div class="stg">'+[[t('st_m'),s.m],[t('st_w'),s.w+' \u00b7 '+wr+'%'],[t('st_l'),s.l],[t('st_ace'),s.ace||0],[t('st_cl'),s.cl||0],[t('en_k'),k],[t('en_dt'),d],[t('en_kd'),(d?k/d:k).toFixed(2)],[t('en_h'),s.hs+' ('+(k?Math.round(s.hs/k*100):0)+'%)'],[t('en_j'),s.jk],[t('rk_l'),t('rk'+rk)],[t('cn_n'),CFG.coins||0]].map(a=>'<div><b>'+a[1]+'</b><small>'+a[0]+'</small></div>').join('')+'</div></div>'}
 const PID=()=>{const a=curAccRaw();return a?a.id:''};
 function curAccRaw(){return ACC.cur&&ACC.u[ACC.cur]||null}
 /* verified badge ("галочка"): per account (a.vf) or per guest (ACC.gvf); given from the admin panel */
@@ -1057,11 +1057,11 @@ function pfMount(){const body=$('accbody'),T=PFTX[CFG.lang]||PFTX.uk,d=document.
   $('pf-save').onclick=sv;$('pf-tag').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')sv()};$('pf-tag').onkeyup=e=>e.stopPropagation()}
 {const st=document.createElement('style');st.textContent='.pf{display:flex;flex-direction:column;gap:6px}.pfr{display:flex;align-items:center;gap:10px}.pfr input{flex:1;min-width:0}.pfav{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-size:24px}.pfav img,#accav img,.acc-me .av img,.mpx-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}#accav,.acc-me .av,.mpx-av{overflow:hidden}.mpr b .vf{width:16px;height:16px;vertical-align:-2px;margin-left:4px}.sbav{width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:5px}';document.head.appendChild(st)}
 let accTab='reg';
-function refreshAcc(){pfSync();const a=curAcc(),n=a?a.n:t('acc_guest');if(pfAv())$('accav').innerHTML=pfImg('');else $('accav').textContent=a?(Array.from(n)[0]||'?').toUpperCase():'?';$('accnb').innerHTML=eh(pfName(n,pfTag()))+vfBadge();$('accns').textContent=a?t('lvl_s')+' '+lvOf(STS().xp).lv+' · ELO '+CFG.elo:t('acc_in');$('accb').title=a?fmtId(a.id):''}
+function refreshAcc(){pfSync();const a=curAcc(),n=a?a.n:t('acc_guest');if(pfAv())$('accav').innerHTML=pfImg('');else $('accav').textContent=a?(Array.from(n)[0]||'?').toUpperCase():'?';$('accnb').innerHTML=eh(pfName(n,pfTag()))+vfBadge();$('accns').textContent=a?t('lvl_s')+' '+lvOf(STS().xp).lv+' · '+t('rk'+(function(e){var R=[0,100,200,350,500,700,900,1150,1400,1800],r=0;R.forEach(function(v,i){if(e>=v)r=i});return r})(CFG.elo)):t('acc_in');$('accb').title=a?fmtId(a.id):''}
 function accMsg(k,er){const m=$('accmsg');if(m){m.textContent=k?t(k):'';m.className=er?'er':k?'ok':''}return false}
 function accDone(k){save();accSave();refreshAcc();updatePlate();renderMode();renderAcc();accMsg(k)}
 function renderAcc(){const a=curAcc(),b=$('accbody'),reg=accTab==='reg';$('acct').textContent=t('acc_t');let h='';
-  if(a){h+='<div class="acc-me"><div class="av">'+(pfImg('')||eh((Array.from(a.n)[0]||'?').toUpperCase()))+'</div><div><b>'+eh(pfName(a.n,pfTag()))+vfBadge()+'</b><small>@'+eh(ACC.cur)+' · ELO '+CFG.elo+'</small></div></div>'
+  if(a){h+='<div class="acc-me"><div class="av">'+(pfImg('')||eh((Array.from(a.n)[0]||'?').toUpperCase()))+'</div><div><b>'+eh(pfName(a.n,pfTag()))+vfBadge()+'</b><small>@'+eh(ACC.cur)+' · '+t('rk'+rkIdx(CFG.elo))+'</small></div></div>'
     +'<div class="acc-id"><span>'+t('acc_id')+'</span><b>'+fmtId(a.id)+'</b><button class="sb2" id="a-cp">'+t('acc_cp')+'</button></div>'+profHtml()
     +'<div><label>'+t('acc_n')+'</label><input id="a-n" maxlength="16" autocomplete="off" value="'+eh(a.n)+'"></div><button class="pb" id="a-go">'+t('acc_sv')+'</button>'
     +(started?'':'<button class="sb2" id="a-out">'+t('acc_out')+'</button>')}
@@ -1093,21 +1093,21 @@ $('accm').onclick=e=>{if(e.target===$('accm'))$('accm').classList.remove('on')};
 const t=k=>{const r=(k==='you'&&NICK())||(TX[CFG.lang]||TX.uk)[k]||TX.uk[k]||k;return k==='you'&&vfOn()?r+' ✔':r};
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
 
-Object.assign(TX.uk,{lv_b:'Вийти з матчу',lv_h:'Вийти з матчу?',lv_nc:'Вихід з цього режиму <b>без наслідків</b>.',lv_free:'Вихід <b>безкоштовний</b> (1 раз на добу). Наступний безкоштовний вихід буде доступний через 24 години.',lv_pen:'Безкоштовний вихід уже використано. Якщо вийти зараз, ви втратите <b>{n} ELO</b>. Наступний безкоштовний вихід через {h}.',lv_stay:'Лишитись',lv_go:'Вийти',lv_hh:'{h} год {m} хв'});
-Object.assign(TX.ru,{lv_b:'Выйти из матча',lv_h:'Выйти из матча?',lv_nc:'Выход из этого режима <b>без последствий</b>.',lv_free:'Выход <b>бесплатный</b> (1 раз в сутки). Следующий бесплатный выход будет доступен через 24 часа.',lv_pen:'Бесплатный выход уже использован. Если выйти сейчас, вы потеряете <b>{n} ELO</b>. Следующий бесплатный выход через {h}.',lv_stay:'Остаться',lv_go:'Выйти',lv_hh:'{h} ч {m} мин'});
-Object.assign(TX.en,{lv_b:'Leave match',lv_h:'Leave the match?',lv_nc:'Leaving this mode has <b>no penalty</b>.',lv_free:'This leave is <b>free</b> (once per day). The next free leave unlocks in 24 hours.',lv_pen:'Your free leave is already used. Leaving now costs <b>{n} ELO</b>. Next free leave in {h}.',lv_stay:'Stay',lv_go:'Leave',lv_hh:'{h}h {m}m'});
-Object.assign(TX.pt,{lv_b:'Sair da partida',lv_h:'Sair da partida?',lv_nc:'Sair deste modo é <b>sem penalidade</b>.',lv_free:'Esta saída é <b>gratuita</b> (1 vez por dia). A próxima saída gratuita libera em 24 horas.',lv_pen:'Sua saída gratuita já foi usada. Sair agora custa <b>{n} ELO</b>. Próxima saída gratuita em {h}.',lv_stay:'Ficar',lv_go:'Sair',lv_hh:'{h}h {m}min'});
-Object.assign(TX.zh,{lv_b:'退出比赛',lv_h:'退出比赛？',lv_nc:'退出此模式<b>没有任何惩罚</b>。',lv_free:'本次退出<b>免费</b>（每天一次）。下次免费退出将在24小时后恢复。',lv_pen:'免费退出已用完。现在退出将扣除<b>{n} ELO</b>。距下次免费退出还有{h}。',lv_stay:'留下',lv_go:'退出',lv_hh:'{h}小时{m}分'});
-Object.assign(TX.ja,{lv_b:'試合を抜ける',lv_h:'試合を抜けますか？',lv_nc:'このモードでは<b>ペナルティなし</b>で抜けられます。',lv_free:'今回の退出は<b>無料</b>です（1日1回）。次の無料退出は24時間後に使えます。',lv_pen:'無料の退出は使用済みです。今抜けると<b>{n} ELO</b>を失います。次の無料退出まで{h}。',lv_stay:'続ける',lv_go:'抜ける',lv_hh:'{h}時間{m}分'});
-Object.assign(TX.es,{lv_b:'Salir de la partida',lv_h:'¿Salir de la partida?',lv_nc:'Salir de este modo es <b>sin consecuencias</b>.',lv_free:'Esta salida es <b>gratuita</b> (una vez al día). La próxima salida gratuita estará disponible en 24 horas.',lv_pen:'Ya usaste tu salida gratuita. Salir ahora cuesta <b>{n} ELO</b>. Próxima salida gratuita en {h}.',lv_stay:'Quedarse',lv_go:'Salir',lv_hh:'{h} h {m} min'});
+Object.assign(TX.uk,{lv_b:'Вийти з матчу',lv_h:'Вийти з матчу?',lv_nc:'Вихід з цього режиму <b>без наслідків</b>.',lv_free:'Вихід <b>безкоштовний</b> (1 раз на добу). Наступний безкоштовний вихід буде доступний через 24 години.',lv_pen:'Безкоштовний вихід уже використано. Якщо вийти зараз, ви втратите <b>частину прогресу звання</b>. Наступний безкоштовний вихід через {h}.',lv_stay:'Лишитись',lv_go:'Вийти',lv_hh:'{h} год {m} хв'});
+Object.assign(TX.ru,{lv_b:'Выйти из матча',lv_h:'Выйти из матча?',lv_nc:'Выход из этого режима <b>без последствий</b>.',lv_free:'Выход <b>бесплатный</b> (1 раз в сутки). Следующий бесплатный выход будет доступен через 24 часа.',lv_pen:'Бесплатный выход уже использован. Если выйти сейчас, вы потеряете <b>часть прогресса звания</b>. Следующий бесплатный выход через {h}.',lv_stay:'Остаться',lv_go:'Выйти',lv_hh:'{h} ч {m} мин'});
+Object.assign(TX.en,{lv_b:'Leave match',lv_h:'Leave the match?',lv_nc:'Leaving this mode has <b>no penalty</b>.',lv_free:'This leave is <b>free</b> (once per day). The next free leave unlocks in 24 hours.',lv_pen:'Your free leave is already used. Leaving now costs <b>some rank progress</b>. Next free leave in {h}.',lv_stay:'Stay',lv_go:'Leave',lv_hh:'{h}h {m}m'});
+Object.assign(TX.pt,{lv_b:'Sair da partida',lv_h:'Sair da partida?',lv_nc:'Sair deste modo é <b>sem penalidade</b>.',lv_free:'Esta saída é <b>gratuita</b> (1 vez por dia). A próxima saída gratuita libera em 24 horas.',lv_pen:'Sua saída gratuita já foi usada. Sair agora custa <b>parte do progresso da patente</b>. Próxima saída gratuita em {h}.',lv_stay:'Ficar',lv_go:'Sair',lv_hh:'{h}h {m}min'});
+Object.assign(TX.zh,{lv_b:'退出比赛',lv_h:'退出比赛？',lv_nc:'退出此模式<b>没有任何惩罚</b>。',lv_free:'本次退出<b>免费</b>（每天一次）。下次免费退出将在24小时后恢复。',lv_pen:'免费退出已用完。现在退出将扣除<b>部分军衔进度</b>。距下次免费退出还有{h}。',lv_stay:'留下',lv_go:'退出',lv_hh:'{h}小时{m}分'});
+Object.assign(TX.ja,{lv_b:'試合を抜ける',lv_h:'試合を抜けますか？',lv_nc:'このモードでは<b>ペナルティなし</b>で抜けられます。',lv_free:'今回の退出は<b>無料</b>です（1日1回）。次の無料退出は24時間後に使えます。',lv_pen:'無料の退出は使用済みです。今抜けると<b>階級の進行度の一部</b>を失います。次の無料退出まで{h}。',lv_stay:'続ける',lv_go:'抜ける',lv_hh:'{h}時間{m}分'});
+Object.assign(TX.es,{lv_b:'Salir de la partida',lv_h:'¿Salir de la partida?',lv_nc:'Salir de este modo es <b>sin consecuencias</b>.',lv_free:'Esta salida es <b>gratuita</b> (una vez al día). La próxima salida gratuita estará disponible en 24 horas.',lv_pen:'Ya usaste tu salida gratuita. Salir ahora cuesta <b>parte del progreso de rango</b>. Próxima salida gratuita en {h}.',lv_stay:'Quedarse',lv_go:'Salir',lv_hh:'{h} h {m} min'});
 const MTX={
-uk:{md_sel:'Режим',md_t:'Вибір режиму',md_ok:'Готово',gm_bomb:'Закладка бомби',gm_bomb_s:'Змагальний · до 8 раундів',gm_duel:'Дуель',gm_duel_s:'Рейтинговий 1×1 · до 5 раундів',bomb_n:'Закладай або розміновуй бомбу на точках A і B проти ботів.',duel_n:'Один на один із ботом на компактній арені. Перемога дає ELO, поразка забирає. Старт з 0 ELO.',mp_l:'Карта',df_t:'Складність ботів',df0:'Легка',df1:'Середня',df2:'Складна',df3:'Експерт',elo_l:'ELO',bl_l:'Рівень бота',bl_n:'Бот сильнішає разом із вашим ELO: швидше реагує, влучніше стріляє, завдає більше шкоди.',dtm:'Час вийшов — перемагає той, у кого більше HP',cn_md_d:'Рейтинг · Дуель 1×1',nxt:'До рангу «{r}»: {n} ELO',max_rk:'Максимальний ранг',rk_up:'Новий ранг',rk_dn:'Ранг знижено',rk0:'Бронза',rk1:'Срібло',rk2:'Золото',rk3:'Майстер',rk4:'Легенда'},
-ru:{md_sel:'Режим',md_t:'Выбор режима',md_ok:'Готово',gm_bomb:'Закладка бомбы',gm_bomb_s:'Соревновательный · до 8 раундов',gm_duel:'Дуэль',gm_duel_s:'Рейтинговый 1×1 · до 5 раундов',bomb_n:'Закладывай или обезвреживай бомбу на точках A и B против ботов.',duel_n:'Один на один с ботом на компактной арене. Победа даёт ELO, поражение отнимает. Старт с 0 ELO.',mp_l:'Карта',df_t:'Сложность ботов',df0:'Лёгкая',df1:'Средняя',df2:'Сложная',df3:'Эксперт',elo_l:'ELO',bl_l:'Уровень бота',bl_n:'Бот становится сильнее вместе с вашим ELO: быстрее реагирует, точнее стреляет, наносит больше урона.',dtm:'Время вышло — побеждает тот, у кого больше HP',cn_md_d:'Рейтинг · Дуэль 1×1',nxt:'До ранга «{r}»: {n} ELO',max_rk:'Максимальный ранг',rk_up:'Новый ранг',rk_dn:'Ранг понижен',rk0:'Бронза',rk1:'Серебро',rk2:'Золото',rk3:'Мастер',rk4:'Легенда'},
-en:{md_sel:'Mode',md_t:'Select mode',md_ok:'Done',gm_bomb:'Bomb defusal',gm_bomb_s:'Competitive · first to 8 rounds',gm_duel:'Duel',gm_duel_s:'Ranked 1v1 · first to 5 rounds',bomb_n:'Plant or defuse the bomb at sites A and B against bots.',duel_n:'One on one against a bot in a compact arena. Wins give ELO, losses take it away. You start at 0 ELO.',mp_l:'Map',df_t:'Bot difficulty',df0:'Easy',df1:'Medium',df2:'Hard',df3:'Expert',elo_l:'ELO',bl_l:'Bot level',bl_n:'The bot gets stronger with your ELO: faster reactions, better aim, more damage.',dtm:'Time is up — the player with more HP wins',cn_md_d:'Ranked · 1v1 Duel',nxt:'To rank "{r}": {n} ELO',max_rk:'Maximum rank',rk_up:'New rank',rk_dn:'Rank lowered',rk0:'Bronze',rk1:'Silver',rk2:'Gold',rk3:'Master',rk4:'Legend'},
-pt:{md_sel:'Modo',md_t:'Escolher modo',md_ok:'Pronto',gm_bomb:'Desarmar bomba',gm_bomb_s:'Competitivo · até 8 rodadas',gm_duel:'Duelo',gm_duel_s:'Ranqueado 1x1 · até 5 rodadas',bomb_n:'Plante ou desarme a bomba nos locais A e B contra bots.',duel_n:'Um contra um contra um bot em uma arena compacta. Vitórias dão ELO, derrotas tiram. Você começa com 0 ELO.',mp_l:'Mapa',df_t:'Dificuldade dos bots',df0:'Fácil',df1:'Média',df2:'Difícil',df3:'Especialista',elo_l:'ELO',bl_l:'Nível do bot',bl_n:'O bot fica mais forte com o seu ELO: reage mais rápido, mira melhor e causa mais dano.',dtm:'Tempo esgotado — vence quem tiver mais HP',cn_md_d:'Ranqueado · Duelo 1x1',nxt:'Para o rank "{r}": {n} ELO',max_rk:'Rank máximo',rk_up:'Novo rank',rk_dn:'Rank reduzido',rk0:'Bronze',rk1:'Prata',rk2:'Ouro',rk3:'Mestre',rk4:'Lenda'},
-zh:{md_sel:'模式',md_t:'选择模式',md_ok:'完成',gm_bomb:'拆除炸弹',gm_bomb_s:'竞技 · 先赢 8 回合',gm_duel:'决斗',gm_duel_s:'排位 1v1 · 先赢 5 回合',bomb_n:'在 A、B 点对抗机器人，安放或拆除炸弹。',duel_n:'在紧凑的竞技场里与机器人一对一。获胜增加 ELO，失败扣除。初始 ELO 为 0。',mp_l:'地图',df_t:'机器人难度',df0:'简单',df1:'中等',df2:'困难',df3:'专家',elo_l:'ELO',bl_l:'机器人等级',bl_n:'机器人会随你的 ELO 变强：反应更快、枪法更准、伤害更高。',dtm:'时间到 — HP 更高者获胜',cn_md_d:'排位 · 1v1 决斗',nxt:'距离「{r}」还差 {n} ELO',max_rk:'最高段位',rk_up:'晋级',rk_dn:'降级',rk0:'青铜',rk1:'白银',rk2:'黄金',rk3:'大师',rk4:'传奇'},
-ja:{md_sel:'モード',md_t:'モード選択',md_ok:'完了',gm_bomb:'爆弾解除',gm_bomb_s:'競技 · 8ラウンド先取',gm_duel:'デュエル',gm_duel_s:'ランク 1v1 · 5ラウンド先取',bomb_n:'AサイトとBサイトでボットを相手に爆弾を設置・解除します。',duel_n:'コンパクトなアリーナでボットと1対1。勝つとELOが増え、負けると減ります。ELO 0からスタート。',mp_l:'マップ',df_t:'ボットの難易度',df0:'簡単',df1:'普通',df2:'難しい',df3:'エキスパート',elo_l:'ELO',bl_l:'ボットのレベル',bl_n:'ボットはELOに応じて強くなります：反応が速く、狙いが正確で、ダメージも増えます。',dtm:'時間切れ — HPが多い方の勝ち',cn_md_d:'ランク · 1v1 デュエル',nxt:'「{r}」まであと {n} ELO',max_rk:'最高ランク',rk_up:'ランクアップ',rk_dn:'ランクダウン',rk0:'ブロンズ',rk1:'シルバー',rk2:'ゴールド',rk3:'マスター',rk4:'レジェンド'},
-es:{md_sel:'Modo',md_t:'Elegir modo',md_ok:'Listo',gm_bomb:'Desactivar bomba',gm_bomb_s:'Competitivo · primero a 8 rondas',gm_duel:'Duelo',gm_duel_s:'Clasificatorio 1v1 · primero a 5 rondas',bomb_n:'Planta o desactiva la bomba en los sitios A y B contra bots.',duel_n:'Uno contra uno frente a un bot en una arena compacta. Ganar da ELO, perder lo quita. Empiezas con 0 ELO.',mp_l:'Mapa',df_t:'Dificultad de los bots',df0:'Fácil',df1:'Media',df2:'Difícil',df3:'Experto',elo_l:'ELO',bl_l:'Nivel del bot',bl_n:'El bot se hace más fuerte con tu ELO: reacciona antes, apunta mejor y hace más daño.',dtm:'Se acabó el tiempo — gana quien tenga más HP',cn_md_d:'Clasificatorio · Duelo 1v1',nxt:'Para el rango «{r}»: {n} ELO',max_rk:'Rango máximo',rk_up:'Nuevo rango',rk_dn:'Rango reducido',rk0:'Bronce',rk1:'Plata',rk2:'Oro',rk3:'Maestro',rk4:'Leyenda'}};
+uk:{md_sel:'Режим',md_t:'Вибір режиму',md_ok:'Готово',gm_bomb:'Закладка бомби',gm_bomb_s:'Змагальний · до 8 раундів',gm_duel:'Дуель',gm_duel_s:'Рейтинговий 1×1 · до 5 раундів',bomb_n:'Закладай або розміновуй бомбу на точках A і B проти ботів.',duel_n:'Один на один із ботом на компактній арені. Перемога підвищує звання, поразка знижує. Старт зі звання «Рекрут».',mp_l:'Карта',df_t:'Складність ботів',df0:'Легка',df1:'Середня',df2:'Складна',df3:'Експерт',elo_l:'ELO',bl_l:'Рівень бота',bl_n:'Бот сильнішає разом із вашим званням: швидше реагує, влучніше стріляє, завдає більше шкоди.',dtm:'Час вийшов — перемагає той, у кого більше HP',cn_md_d:'Рейтинг · Дуель 1×1',nxt:'Наступне звання: «{r}»',max_rk:'Максимальне звання',rk_up:'Нове звання',rk_dn:'Звання знижено',rk0:'Рекрут',rk1:'Рядовий',rk2:'Єфрейтор',rk3:'Сержант',rk4:'Старший сержант',rk5:'Лейтенант',rk6:'Капітан',rk7:'Майор',rk8:'Полковник',rk9:'Генерал',rk_l:'Звання'},
+ru:{md_sel:'Режим',md_t:'Выбор режима',md_ok:'Готово',gm_bomb:'Закладка бомбы',gm_bomb_s:'Соревновательный · до 8 раундов',gm_duel:'Дуэль',gm_duel_s:'Рейтинговый 1×1 · до 5 раундов',bomb_n:'Закладывай или обезвреживай бомбу на точках A и B против ботов.',duel_n:'Один на один с ботом на компактной арене. Победа повышает звание, поражение понижает. Старт со звания «Рекрут».',mp_l:'Карта',df_t:'Сложность ботов',df0:'Лёгкая',df1:'Средняя',df2:'Сложная',df3:'Эксперт',elo_l:'ELO',bl_l:'Уровень бота',bl_n:'Бот становится сильнее вместе с вашим званием: быстрее реагирует, точнее стреляет, наносит больше урона.',dtm:'Время вышло — побеждает тот, у кого больше HP',cn_md_d:'Рейтинг · Дуэль 1×1',nxt:'Следующее звание: «{r}»',max_rk:'Максимальное звание',rk_up:'Новое звание',rk_dn:'Звание понижено',rk0:'Рекрут',rk1:'Рядовой',rk2:'Ефрейтор',rk3:'Сержант',rk4:'Старший сержант',rk5:'Лейтенант',rk6:'Капитан',rk7:'Майор',rk8:'Полковник',rk9:'Генерал',rk_l:'Звание'},
+en:{md_sel:'Mode',md_t:'Select mode',md_ok:'Done',gm_bomb:'Bomb defusal',gm_bomb_s:'Competitive · first to 8 rounds',gm_duel:'Duel',gm_duel_s:'Ranked 1v1 · first to 5 rounds',bomb_n:'Plant or defuse the bomb at sites A and B against bots.',duel_n:'One on one against a bot in a compact arena. Wins raise your rank, losses lower it. You start as Recruit.',mp_l:'Map',df_t:'Bot difficulty',df0:'Easy',df1:'Medium',df2:'Hard',df3:'Expert',elo_l:'ELO',bl_l:'Bot level',bl_n:'The bot gets stronger with your rank: faster reactions, better aim, more damage.',dtm:'Time is up — the player with more HP wins',cn_md_d:'Ranked · 1v1 Duel',nxt:'Next rank: "{r}"',max_rk:'Maximum rank',rk_up:'New rank',rk_dn:'Rank lowered',rk0:'Recruit',rk1:'Private',rk2:'Corporal',rk3:'Sergeant',rk4:'Staff Sergeant',rk5:'Lieutenant',rk6:'Captain',rk7:'Major',rk8:'Colonel',rk9:'General',rk_l:'Rank'},
+pt:{md_sel:'Modo',md_t:'Escolher modo',md_ok:'Pronto',gm_bomb:'Desarmar bomba',gm_bomb_s:'Competitivo · até 8 rodadas',gm_duel:'Duelo',gm_duel_s:'Ranqueado 1x1 · até 5 rodadas',bomb_n:'Plante ou desarme a bomba nos locais A e B contra bots.',duel_n:'Um contra um contra um bot em uma arena compacta. Vitórias sobem sua patente, derrotas a reduzem. Você começa como Recruta.',mp_l:'Mapa',df_t:'Dificuldade dos bots',df0:'Fácil',df1:'Média',df2:'Difícil',df3:'Especialista',elo_l:'ELO',bl_l:'Nível do bot',bl_n:'O bot fica mais forte com a sua patente: reage mais rápido, mira melhor e causa mais dano.',dtm:'Tempo esgotado — vence quem tiver mais HP',cn_md_d:'Ranqueado · Duelo 1x1',nxt:'Próxima patente: "{r}"',max_rk:'Rank máximo',rk_up:'Novo rank',rk_dn:'Rank reduzido',rk0:'Recruta',rk1:'Soldado',rk2:'Cabo',rk3:'Sargento',rk4:'Sargento-Chefe',rk5:'Tenente',rk6:'Capitão',rk7:'Major',rk8:'Coronel',rk9:'General',rk_l:'Patente'},
+zh:{md_sel:'模式',md_t:'选择模式',md_ok:'完成',gm_bomb:'拆除炸弹',gm_bomb_s:'竞技 · 先赢 8 回合',gm_duel:'决斗',gm_duel_s:'排位 1v1 · 先赢 5 回合',bomb_n:'在 A、B 点对抗机器人，安放或拆除炸弹。',duel_n:'在紧凑的竞技场里与机器人一对一。获胜晋升军衔，失败降级。从新兵开始。',mp_l:'地图',df_t:'机器人难度',df0:'简单',df1:'中等',df2:'困难',df3:'专家',elo_l:'ELO',bl_l:'机器人等级',bl_n:'机器人会随你的军衔变强：反应更快、枪法更准、伤害更高。',dtm:'时间到 — HP 更高者获胜',cn_md_d:'排位 · 1v1 决斗',nxt:'下一军衔：「{r}」',max_rk:'最高段位',rk_up:'晋级',rk_dn:'降级',rk0:'新兵',rk1:'列兵',rk2:'上等兵',rk3:'中士',rk4:'上士',rk5:'中尉',rk6:'上尉',rk7:'少校',rk8:'上校',rk9:'将军',rk_l:'军衔'},
+ja:{md_sel:'モード',md_t:'モード選択',md_ok:'完了',gm_bomb:'爆弾解除',gm_bomb_s:'競技 · 8ラウンド先取',gm_duel:'デュエル',gm_duel_s:'ランク 1v1 · 5ラウンド先取',bomb_n:'AサイトとBサイトでボットを相手に爆弾を設置・解除します。',duel_n:'コンパクトなアリーナでボットと1対1。勝つと階級が上がり、負けると下がります。新兵からスタート。',mp_l:'マップ',df_t:'ボットの難易度',df0:'簡単',df1:'普通',df2:'難しい',df3:'エキスパート',elo_l:'ELO',bl_l:'ボットのレベル',bl_n:'ボットは階級に応じて強くなります：反応が速く、狙いが正確で、ダメージも増えます。',dtm:'時間切れ — HPが多い方の勝ち',cn_md_d:'ランク · 1v1 デュエル',nxt:'次の階級：「{r}」',max_rk:'最高ランク',rk_up:'ランクアップ',rk_dn:'ランクダウン',rk0:'新兵',rk1:'二等兵',rk2:'上等兵',rk3:'軍曹',rk4:'曹長',rk5:'中尉',rk6:'大尉',rk7:'少佐',rk8:'大佐',rk9:'将軍',rk_l:'階級'},
+es:{md_sel:'Modo',md_t:'Elegir modo',md_ok:'Listo',gm_bomb:'Desactivar bomba',gm_bomb_s:'Competitivo · primero a 8 rondas',gm_duel:'Duelo',gm_duel_s:'Clasificatorio 1v1 · primero a 5 rondas',bomb_n:'Planta o desactiva la bomba en los sitios A y B contra bots.',duel_n:'Uno contra uno frente a un bot en una arena compacta. Ganar sube tu rango, perder lo baja. Empiezas como Recluta.',mp_l:'Mapa',df_t:'Dificultad de los bots',df0:'Fácil',df1:'Media',df2:'Difícil',df3:'Experto',elo_l:'ELO',bl_l:'Nivel del bot',bl_n:'El bot se hace más fuerte con tu rango: reacciona antes, apunta mejor y hace más daño.',dtm:'Se acabó el tiempo — gana quien tenga más HP',cn_md_d:'Clasificatorio · Duelo 1v1',nxt:'Siguiente rango: «{r}»',max_rk:'Rango máximo',rk_up:'Nuevo rango',rk_dn:'Rango reducido',rk0:'Recluta',rk1:'Soldado',rk2:'Cabo',rk3:'Sargento',rk4:'Sargento primero',rk5:'Teniente',rk6:'Capitán',rk7:'Mayor',rk8:'Coronel',rk9:'General',rk_l:'Rango'}};
 for(const l in MTX)Object.assign(TX[l],MTX[l]);
 const CXTX={"uk": {"tcx": "Приціл", "tvm": "Зброя в руках", "cx_st": "Вигляд", "cx_s0": "Хрест", "cx_s1": "Точка", "cx_s2": "Хрест + точка", "cx_s3": "Коло", "cx_s4": "T-форма", "cx_col": "Колір", "cx_len": "Довжина", "cx_th": "Товщина", "cx_gap": "Проміжок", "cx_op": "Прозорість", "cx_ol": "Контур", "cx_rs": "Скинути", "vm_for": "Налаштування для", "vm_all": "Усі", "vm_rifle": "Автомат", "vm_sniper": "Снайперка", "vm_smg": "Пістолет-кулемет", "vm_pistol": "Пістолет", "vm_shotgun": "Дробовик", "vm_mg": "Кулемет", "vm_knife": "Ніж", "vm_x": "Вбік (ліво / право), см", "vm_y": "Висота (вгору / вниз), см", "vm_z": "Глибина (далі / ближче), см", "vm_s": "Розмір, %", "vm_r": "Нахил, °", "vm_t": "Поворот, °", "vm_l": "Ліва рука", "vm_note": "Налаштування «Усі» і типу зброї додаються одне до одного. Схема приблизна, точний вигляд дивись у грі."}, "ru": {"tcx": "Прицел", "tvm": "Оружие в руках", "cx_st": "Вид", "cx_s0": "Крест", "cx_s1": "Точка", "cx_s2": "Крест + точка", "cx_s3": "Круг", "cx_s4": "T-форма", "cx_col": "Цвет", "cx_len": "Длина", "cx_th": "Толщина", "cx_gap": "Зазор", "cx_op": "Прозрачность", "cx_ol": "Контур", "cx_rs": "Сбросить", "vm_for": "Настройки для", "vm_all": "Все", "vm_rifle": "Автомат", "vm_sniper": "Снайперка", "vm_smg": "Пистолет-пулемёт", "vm_pistol": "Пистолет", "vm_shotgun": "Дробовик", "vm_mg": "Пулемёт", "vm_knife": "Нож", "vm_x": "В сторону (лево / право), см", "vm_y": "Высота (вверх / вниз), см", "vm_z": "Глубина (дальше / ближе), см", "vm_s": "Размер, %", "vm_r": "Наклон, °", "vm_t": "Поворот, °", "vm_l": "Левая рука", "vm_note": "Настройки «Все» и типа оружия складываются. Схема приблизительная, точный вид смотри в игре."}, "en": {"tcx": "Crosshair", "tvm": "Weapon in hand", "cx_st": "Style", "cx_s0": "Cross", "cx_s1": "Dot", "cx_s2": "Cross + dot", "cx_s3": "Circle", "cx_s4": "T-shape", "cx_col": "Color", "cx_len": "Length", "cx_th": "Thickness", "cx_gap": "Gap", "cx_op": "Opacity", "cx_ol": "Outline", "cx_rs": "Reset", "vm_for": "Settings for", "vm_all": "All", "vm_rifle": "Rifle", "vm_sniper": "Sniper", "vm_smg": "SMG", "vm_pistol": "Pistol", "vm_shotgun": "Shotgun", "vm_mg": "Machine gun", "vm_knife": "Knife", "vm_x": "Side (left / right), cm", "vm_y": "Height (up / down), cm", "vm_z": "Depth (farther / closer), cm", "vm_s": "Size, %", "vm_r": "Tilt, °", "vm_t": "Turn, °", "vm_l": "Left hand", "vm_note": "The \"All\" settings and the weapon type add up. The diagram is approximate; check the exact look in game."}, "pt": {"tcx": "Retículo", "tvm": "Arma na mão", "cx_st": "Estilo", "cx_s0": "Cruz", "cx_s1": "Ponto", "cx_s2": "Cruz + ponto", "cx_s3": "Círculo", "cx_s4": "Forma T", "cx_col": "Cor", "cx_len": "Comprimento", "cx_th": "Espessura", "cx_gap": "Espaço", "cx_op": "Opacidade", "cx_ol": "Contorno", "cx_rs": "Redefinir", "vm_for": "Ajustes para", "vm_all": "Todas", "vm_rifle": "Rifle", "vm_sniper": "Sniper", "vm_smg": "SMG", "vm_pistol": "Pistola", "vm_shotgun": "Escopeta", "vm_mg": "Metralhadora", "vm_knife": "Faca", "vm_x": "Lateral (esq. / dir.), cm", "vm_y": "Altura (cima / baixo), cm", "vm_z": "Profundidade (longe / perto), cm", "vm_s": "Tamanho, %", "vm_r": "Inclinação, °", "vm_t": "Giro, °", "vm_l": "Mão esquerda", "vm_note": "Os ajustes de «Todas» e do tipo somam-se. O esquema é aproximado; veja o resultado exato no jogo."}, "zh": {"tcx": "准星", "tvm": "手持武器", "cx_st": "样式", "cx_s0": "十字", "cx_s1": "圆点", "cx_s2": "十字 + 圆点", "cx_s3": "圆圈", "cx_s4": "T 形", "cx_col": "颜色", "cx_len": "长度", "cx_th": "粗细", "cx_gap": "间距", "cx_op": "不透明度", "cx_ol": "描边", "cx_rs": "重置", "vm_for": "设置对象", "vm_all": "全部", "vm_rifle": "步枪", "vm_sniper": "狙击枪", "vm_smg": "冲锋枪", "vm_pistol": "手枪", "vm_shotgun": "霰弹枪", "vm_mg": "机枪", "vm_knife": "刀", "vm_x": "左右 (厘米)", "vm_y": "上下 (厘米)", "vm_z": "远近 (厘米)", "vm_s": "大小 (%)", "vm_r": "倾斜 (°)", "vm_t": "旋转 (°)", "vm_l": "左手", "vm_note": "“全部”与武器类型的设置会叠加。示意图仅供参考，实际效果请在游戏中查看。"}, "ja": {"tcx": "クロスヘア", "tvm": "手持ち武器", "cx_st": "スタイル", "cx_s0": "十字", "cx_s1": "ドット", "cx_s2": "十字 + ドット", "cx_s3": "円", "cx_s4": "T字", "cx_col": "色", "cx_len": "長さ", "cx_th": "太さ", "cx_gap": "隙間", "cx_op": "不透明度", "cx_ol": "縁取り", "cx_rs": "リセット", "vm_for": "設定対象", "vm_all": "すべて", "vm_rifle": "ライフル", "vm_sniper": "スナイパー", "vm_smg": "SMG", "vm_pistol": "ピストル", "vm_shotgun": "ショットガン", "vm_mg": "マシンガン", "vm_knife": "ナイフ", "vm_x": "左右 (cm)", "vm_y": "上下 (cm)", "vm_z": "奥行き (cm)", "vm_s": "サイズ (%)", "vm_r": "傾き (°)", "vm_t": "回転 (°)", "vm_l": "左手", "vm_note": "「すべて」と武器タイプの設定は加算されます。図は目安です。正確な見た目はゲーム内で確認してください。"}, "es": {"tcx": "Punto de mira", "tvm": "Arma en mano", "cx_st": "Estilo", "cx_s0": "Cruz", "cx_s1": "Punto", "cx_s2": "Cruz + punto", "cx_s3": "Círculo", "cx_s4": "Forma de T", "cx_col": "Color", "cx_len": "Longitud", "cx_th": "Grosor", "cx_gap": "Espacio", "cx_op": "Opacidad", "cx_ol": "Contorno", "cx_rs": "Restablecer", "vm_for": "Ajustes para", "vm_all": "Todas", "vm_rifle": "Rifle", "vm_sniper": "Francotirador", "vm_smg": "SMG", "vm_pistol": "Pistola", "vm_shotgun": "Escopeta", "vm_mg": "Ametralladora", "vm_knife": "Cuchillo", "vm_x": "Lateral (izq. / der.), cm", "vm_y": "Altura (arriba / abajo), cm", "vm_z": "Profundidad (lejos / cerca), cm", "vm_s": "Tamaño, %", "vm_r": "Inclinación, °", "vm_t": "Giro, °", "vm_l": "Mano izquierda", "vm_note": "Los ajustes de «Todas» y del tipo se suman. El esquema es aproximado; mira el resultado exacto en el juego."}};for(const l in CXTX)Object.assign(TX[l],CXTX[l]);
 const SCTX={"uk": {"zsens": "Чутливість у приціллі", "sscp": "Приціл"}, "ru": {"zsens": "Чувствительность в прицеле", "sscp": "Прицел"}, "en": {"zsens": "Scope sensitivity", "sscp": "Scope"}, "pt": {"zsens": "Sensibilidade na mira", "sscp": "Mira"}, "zh": {"zsens": "瞄准镜灵敏度", "sscp": "瞄准镜"}, "ja": {"zsens": "スコープ感度", "sscp": "スコープ"}, "es": {"zsens": "Sensibilidad con mira", "sscp": "Mira"}};for(const l in SCTX)Object.assign(TX[l],SCTX[l]);
@@ -2872,7 +2872,7 @@ function buildGrid(){const d=GM==='duel'&&!GG&&!mpBig();GRID.fill(0);
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=-S+(i+.5)*GC,z=-SZ+(j+.5)*GC;let k=0;
     if(d&&(Math.abs(x)>BX-1||Math.abs(z)>BZ-1)||CUR_MAP!=='std'&&!d&&(Math.abs(x)>43||Math.abs(z)>58))k=1;else for(const b of solids){if(sdist(b,x,z)<1.2){k=1;break}}
     GRID[j*GW+i]=k}}
-const RK=[0,200,500,900,1400],DIFFL=[.2,.6,.85,1];
+const RK=[0,100,200,350,500,700,900,1150,1400,1800],DIFFL=[.2,.6,.85,1];
 const rkIdx=e=>{let r=0;RK.forEach((v,i)=>{if(e>=v)r=i});return r};
 function dpFor(LL){const p=dpBase(LL);if(CFG.gm!=='duel2'||MP.on)return p;
   const k=.35+.65*p.L;   /* 2v2 bots are sharper than the same difficulty elsewhere: faster reactions & fire rate, better aim, more damage, longer bursts */
@@ -2905,7 +2905,7 @@ function updRTd(){const e=$('rt');if(!started){e.style.display='none';return}if(
   if(TR){if(BH){e.style.display='none';return}const h='<div class="rc"><small>'+t('tr_k')+'</small><b>'+S_.k+'</b></div><div class="rm"><strong>'+t('tr_t')+'</strong><small>'+t('tr_s')+'</small></div><div class="rc ct"><small>HS</small><b>'+S_.hs+'</b></div>';if(updRT.h!==h){updRT.h=h;e.innerHTML=h}e.className='';e.style.display=isMenu()?'none':'flex';return}
   const r=Math.max(0,Math.ceil(roundLeft)),mid=Math.floor(r/60)+':'+String(r%60).padStart(2,'0'),en=enemy(),cls=x=>x==='CT'?' ct':'';
   const h='<div class="rc'+cls(team)+((P.alive||mates.length)?'':' dead')+'"><small>'+t('you')+' · '+SC[team]+'</small><b>'+((P.alive?1:0)+(D2?mates.length:0))+'</b>'+rtNames(rtMine(),'l')+'</div>'
-    +'<div class="rm"><strong>'+mid+'</strong><small>'+t('round')+' '+P.round+' · '+(D2?'2×2':'ELO '+CFG.elo)+'</small></div>'
+    +'<div class="rm"><strong>'+mid+'</strong><small>'+t('round')+' '+P.round+' · '+(D2?'2×2':t('rk'+rkIdx(CFG.elo)))+'</small></div>'
     +'<div class="rc'+cls(en)+(bots.length?'':' dead')+'"><small>BOT · '+SC[en]+'</small><b>'+bots.length+'</b>'+rtNames(rtFoes(),'r')+'</div>';
   if(updRT.h!==h){updRT.h=h;e.innerHTML=h}e.className='';e.style.display=isMenu()?'none':'flex'}
 function duelTick(dt){if(MP.on)return mpTick(dt);
@@ -2920,7 +2920,7 @@ function duelResult(res){
   const c=Math.round((MWIN+1)/2);if(res==='w')dl=57+(me-bt-c);else if(res==='l')dl=-(68+(MWIN-me-c));
   const old=CFG.elo,nw=Math.max(0,old+dl),a=rkIdx(old),b=rkIdx(nw),e=$('eelo');CFG.elo=nw;save();
   const real=nw-old;e.className=real>0?'up':real<0?'dn':'nn';
-  e.textContent='ELO '+(real>0?'+':'')+real+' → '+nw+' · '+t('rk'+b)+(b>a?'  ▲ '+t('rk_up'):b<a?'  ▼ '+t('rk_dn'):'');e.style.display='block'}
+  e.textContent=t('rk'+b)+(b>a?'  ▲ '+t('rk_up'):b<a?'  ▼ '+t('rk_dn'):'');e.style.display='block'}
 function drawDuelPrev(cv){const dp=d2Depot()||MP.on&&MP.cfg.mp==='depot',hx=dp?16:22,hz=dp?22:31,sp=dp?[-8,14,16,6]:[-10,20,20,10],g=cv.getContext('2d'),W=cv.width,H=cv.height,sc=Math.min((W-8)/(2*hx),(H-8)/(2*hz));
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.fillStyle='#0b1507';g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.scale(sc,sc);
   g.fillStyle='rgba(143,224,90,.10)';g.fillRect(-hx,-hz,2*hx,2*hz);
@@ -3502,7 +3502,7 @@ function admApply(k,mode,v){v=Math.round(+v);if(!isFinite(v))return;
   else if(k==='l'){const s=STS(),cur=lvOf(s.xp).lv,L=Math.max(1,Math.min(ADM_CAP.l,mode==='a'?cur+v:v));
     s.xp=mode==='a'?Math.max(0,(s.xp||0)+xpForLv(L)-xpForLv(cur)):xpForLv(L);accSave();save()}
   try{refreshAcc();updatePlate();renderMode();if($('accm').classList.contains('on'))renderAcc();if($('shm').classList.contains('on'))renderShop();if(started)updRT()}catch(e){}
-  renderAdm();$('admsg').textContent=t('ad_ok')+': '+t(k==='c'?'ad_cn':k==='l'?'ad_lv':'ad_el')+' → '+admVal[k]()}
+  renderAdm();$('admsg').textContent=t('ad_ok')+': '+t(k==='c'?'ad_cn':k==='l'?'ad_lv':'rk_l')+' → '+(k==='e'?t('rk'+rkIdx(CFG.elo|0)):admVal[k]())}
 function admEco(){const vfc='<div class="set"><label>'+t('ad_vf')+' <svg class="vf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2f9bff"/><path d="M6.8 12.4l3.5 3.5 7-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></label><input type="checkbox" id="adv" style="width:28px;height:28px;accent-color:var(--accent)"></div>';const inp='style="flex:1;min-width:110px;font:inherit;font-size:22px;padding:6px 10px;background:rgba(241,230,207,.08);color:inherit;border:2px solid rgba(241,230,207,.3);border-radius:4px"';
   const sec=(k,title,pre)=>'<h2>'+t(title)+' · <span style="color:var(--accent)">'+admVal[k]().toLocaleString('en-US')+'</span></h2><div class="set" style="gap:8px"><input type="number" step="1" inputmode="numeric" class="adin" id="adi-'+k+'" '+inp+'>'
     +'<button class="card" style="flex:0 0 auto" data-ae="'+k+'" data-am="a"><b>'+t('ad_add')+'</b></button><button class="card" style="flex:0 0 auto" data-ae="'+k+'" data-am="s"><b>'+t('ad_set')+'</b></button></div>'
@@ -3515,7 +3515,8 @@ function admEco(){const vfc='<div class="set"><label>'+t('ad_vf')+' <svg class="
     +'<div class="row"><button class="card" id="adk-g"><b>'+t('ad_give')+'</b></button><button class="card" id="adk-a"><b>'+t('ad_all')+'</b></button></div>';
   return vfc+grUI()+mdUI()+skin+sec('c','ad_cn',[[1000,'a','+1 000'],[10000,'a','+10 000'],[100000,'a','+100 000'],[1000000,'a','+1 000 000']])
     +sec('l','ad_lv',[[1,'a','+1'],[10,'a','+10'],[100,'s',t('ad_max')+' (100)']])
-    +sec('e','ad_el',[[100,'a','+100'],[500,'a','+500'],[1000,'a','+1 000'],[3000,'s','3000']])}
+    +'<h2>'+t('rk_l')+' · <span style="color:var(--accent)">'+t('rk'+rkIdx(CFG.elo|0))+'</span></h2><div class="set" style="gap:8px"><select id="adr-s" '+sl+'>'+RK.map((v,i)=>'<option value="'+i+'"'+(i===rkIdx(CFG.elo|0)?' selected':'')+'>'+(i+1)+'. '+t('rk'+i)+'</option>').join('')+'</select><button class="card" style="flex:0 0 auto" id="adr-b"><b>'+t('ad_set')+'</b></button></div>'
+    +'<div class="row"><button class="card" data-ar="-1"><b>▼ −1</b></button><button class="card" data-ar="1"><b>▲ +1</b></button><button class="card" data-ar="max"><b>'+t('ad_max')+'</b></button></div>'}
 function admGive(id,st){const it=SHOP.items.find(i=>i.id===id);if(!it)return;CFG.own=CFG.own||{};CFG.stt=CFG.stt||{};CFG.own[id]=1;
   if(it.cat==='w'&&it.wp){if(st){if(CFG.stt[id]==null)CFG.stt[id]=0}else delete CFG.stt[id]}}
 function admBind(b){grBind(b);mdBind();
@@ -3527,6 +3528,8 @@ function admBind(b){grBind(b);mdBind();
   $('adv').checked=vfOn();$('adv').onchange=()=>{vfSet($('adv').checked);try{refreshAcc();updatePlate();if($('accm').classList.contains('on'))renderAcc();if(started)upd()}catch(e){}$('admsg').textContent=t('ad_ok')+': '+t('ad_vf')+' → '+($('adv').checked?'✔':'✖')};
   b.querySelectorAll('[data-ae]').forEach(x=>x.onclick=()=>{const v=parseFloat($('adi-'+x.dataset.ae).value);if(!isFinite(v)){$('admsg').textContent=t('ad_num');return}admApply(x.dataset.ae,x.dataset.am,v)});
   b.querySelectorAll('[data-ap]').forEach(x=>x.onclick=()=>admApply(x.dataset.ap,x.dataset.am,+x.dataset.av));
+  {const rb=$('adr-b');if(rb)rb.onclick=()=>admApply('e','s',RK[+$('adr-s').value]);
+   b.querySelectorAll('[data-ar]').forEach(x=>x.onclick=()=>{const c=rkIdx(CFG.elo|0),d=x.dataset.ar,n=d==='max'?RK.length-1:Math.max(0,Math.min(RK.length-1,c+(+d)));admApply('e','s',RK[n])})}
   b.querySelectorAll('.adin').forEach(i=>{i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const bt=b.querySelector('[data-ae="'+i.id.slice(4)+'"][data-am="a"]');bt&&bt.click()}};i.onkeyup=e=>e.stopPropagation()})}
 /* ===== dev-team panel: same access screen, a different code. No badge / coins / level / ELO here, only debug tools ===== */
 var ADM_H='766df2cc485d16f57ee44bd7c414cfe9f487d84296f07e8fba0e082af79e722b',DEV_H='263449a4ebce3acabcc6ce89b78db1fa07118ff26f80ceae60714698719393ac';
@@ -4706,7 +4709,7 @@ function frDetail(){const f=FR().find(z=>z.id===frCur),hd=$('fx-hd'),pf=$('fx-pf
   hd.onclick=e=>{const h=e.target.closest('[data-h]');if(!h)return;const k=h.dataset.h;if(k==='bk'){frView='list';frRender()}else if(k==='jn')frJoin(f.id);else if(k==='iv')frInv(f.id,h)};
   const ps=i.ps,cx=i.cx;let h='';
   if(ps){const lv=lvOf(ps[7]),k=ps[3],d=ps[4];
-    h+='<div class="fx-lv"><b>'+t('lvl')+' '+lv.lv+'</b><div class="fx-bar"><i style="width:'+lv.pct+'%"></i></div><small>ELO '+ps[8]+' · '+t('rk'+rkIdx(ps[8]))+'</small></div><div class="fx-st">'
+    h+='<div class="fx-lv"><b>'+t('lvl')+' '+lv.lv+'</b><div class="fx-bar"><i style="width:'+lv.pct+'%"></i></div><small>'+t('rk'+rkIdx(ps[8]))+'</small></div><div class="fx-st">'
       +[[t('st_m'),ps[0]],[t('st_w'),ps[1]+(ps[0]?' · '+Math.round(ps[1]/ps[0]*100)+'%':'')],[t('st_l'),ps[2]],[t('en_k'),k],[t('en_dt'),d],[t('en_kd'),(d?k/d:k).toFixed(2)],[t('en_h'),k?Math.round(ps[5]/k*100)+'%':'0%']].map(z=>'<div><b>'+z[1]+'</b><small>'+z[0]+'</small></div>').join('')+'</div>'+(i.on?'':'<div class="fx-mu">'+t('fx_cache')+'</div>')}
   else h+='<div class="fx-mu">'+t('pz_nost')+'</div>';
   h+='<div class="fx-h4">'+t('pz_cx')+'</div>';
@@ -4742,7 +4745,7 @@ const lbKd=r=>r.d?r.k/r.d:r.k,lbHs=r=>r.k?Math.round(r.hs/r.k*100):0;
 /* ELO comes from the server row (e / elo); for your own row we always trust the local value */
 const lbElo=(r,me)=>r.id===me?(CFG.elo|0):((r.e!=null?r.e:r.elo)|0);
 function lbRender(){if(!$('lbm').classList.contains('on'))return;const b=$('lbbody'),me=SZN_ID();
-  const T=[['elo','ELO'],['k',t('lb_k')],['w',t('lb_w')],['kd','K/D'],['hs','HS %'],['m',t('lb_m')]];
+  const T=[['elo',t('rk_l')],['k',t('lb_k')],['w',t('lb_w')],['kd','K/D'],['hs','HS %'],['m',t('lb_m')]];
   let h='<div class="lb-tabs">'+T.map(([k,l])=>'<button class="'+(LB.tab===k?'on':'')+'" data-lt="'+k+'">'+l+'</button>').join('')+'</div>';
   if(!me)h+='<div class="mpn">'+t('lb_guest')+'</div>';
   if(LB.err&&!LB.rows)h+='<div class="mpn er">'+t('lb_off')+'</div><button class="sb2" id="lb-r">↻</button>';
@@ -4756,8 +4759,8 @@ function lbRender(){if(!$('lbm').classList.contains('on'))return;const b=$('lbbo
     const a=LB.rows.filter(r=>!ok[LB.tab]||ok[LB.tab](r)).sort((x,y)=>{for(const c of ord){const d=V[c](y)-V[c](x);if(d)return d}return 0});
     const mi=a.findIndex(r=>r.id===me),c=k=>LB.tab===k?' class="cur"':'';
     const row=(r,i)=>'<div class="lb-r'+(r.id===me?' me':'')+(i<3?' top'+(i+1):'')+'"><span>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><b>'+escH(r.n)+'</b>'
-      +'<span class="lb-elo'+(LB.tab==='elo'?' cur':'')+'">'+lbElo(r,me)+'</span><span'+c('k')+'>'+(r.k|0)+'</span><span'+c('w')+'>'+(r.w|0)+'</span><span'+c('kd')+'>'+lbKd(r).toFixed(2)+'</span><span'+c('hs')+'>'+lbHs(r)+'%</span><span'+c('m')+'>'+(r.m|0)+'</span></div>';
-    h+='<div class="lb-h"><span>#</span><span>'+t('lb_pl')+'</span><span'+c('elo')+'>ELO</span><span'+c('k')+'>'+t('lb_k').charAt(0)+'</span><span'+c('w')+'>'+t('lb_w').charAt(0)+'</span><span'+c('kd')+'>K/D</span><span'+c('hs')+'>HS</span><span'+c('m')+'>'+t('lb_m').charAt(0)+'</span></div><div class="lb-l">'
+      +'<span class="lb-elo'+(LB.tab==='elo'?' cur':'')+'" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">'+t('rk'+rkIdx(lbElo(r,me)))+'</span><span'+c('k')+'>'+(r.k|0)+'</span><span'+c('w')+'>'+(r.w|0)+'</span><span'+c('kd')+'>'+lbKd(r).toFixed(2)+'</span><span'+c('hs')+'>'+lbHs(r)+'%</span><span'+c('m')+'>'+(r.m|0)+'</span></div>';
+    h+='<div class="lb-h"><span>#</span><span>'+t('lb_pl')+'</span><span'+c('elo')+'>★</span><span'+c('k')+'>'+t('lb_k').charAt(0)+'</span><span'+c('w')+'>'+t('lb_w').charAt(0)+'</span><span'+c('kd')+'>K/D</span><span'+c('hs')+'>HS</span><span'+c('m')+'>'+t('lb_m').charAt(0)+'</span></div><div class="lb-l">'
       +a.slice(0,50).map(row).join('')+'</div>';
     if(mi>=50)h+='<div class="lb-l lb-pin">'+row(a[mi],mi).replace('<span>'+(mi+1)+'</span>','<span>'+(mi+1)+'</span>')+'</div>';
     if(mi>=0)h+='<div class="lb-you">'+t('lb_you').replace('{n}',mi+1)+'</div>'}
@@ -5368,7 +5371,7 @@ function pzCard(id){id=String(id);pzPid=id;const p=mpFind(id),pr=p?p.presence:nu
   const ps=pr&&Array.isArray(pr.ps)&&pr.ps.length>=9?pr.ps.map(x=>Math.max(0,+x||0)):null,cx=pr?pzCxOk(pr.cx):null;
   let h='<button class="pzxx" id="pzpx" type="button">✕</button><div class="pzph"><span class="pzav">'+(pfPic(av,'')||escH((Array.from(n)[0]||'?').toUpperCase()))+'</span><div><b>'+escH(pfName(n,tg))+(vf?VFSVG:'')+'</b><small>'+fmtId(id)+(ps?' · '+t('lvl')+' '+lvOf(ps[7]).lv:'')+'</small></div></div>';
   h+='<h4>'+t('pz_st')+'</h4>';
-  if(ps){const k=ps[3],d=ps[4];h+='<div class="stg">'+[[t('st_m'),ps[0]],[t('st_w'),ps[1]+(ps[0]?' · '+Math.round(ps[1]/ps[0]*100)+'%':'')],[t('st_l'),ps[2]],[t('en_k'),k],[t('en_dt'),d],[t('en_kd'),(d?k/d:k).toFixed(2)],[t('en_h'),k?Math.round(ps[5]/k*100)+'%':'0%'],['ELO',ps[8]+' · '+t('rk'+rkIdx(ps[8]))]].map(a=>'<div><b>'+a[1]+'</b><small>'+a[0]+'</small></div>').join('')+'</div>'}
+  if(ps){const k=ps[3],d=ps[4];h+='<div class="stg">'+[[t('st_m'),ps[0]],[t('st_w'),ps[1]+(ps[0]?' · '+Math.round(ps[1]/ps[0]*100)+'%':'')],[t('st_l'),ps[2]],[t('en_k'),k],[t('en_dt'),d],[t('en_kd'),(d?k/d:k).toFixed(2)],[t('en_h'),k?Math.round(ps[5]/k*100)+'%':'0%'],[t('rk_l'),t('rk'+rkIdx(ps[8]))]].map(a=>'<div><b>'+a[1]+'</b><small>'+a[0]+'</small></div>').join('')+'</div>'}
   else h+='<div style="opacity:.6">'+t('pz_nost')+'</div>';
   h+='<h4>'+t('pz_cx')+'</h4>';
   if(cx)h+='<div class="pzcxr"><div class="pzxp"><div class="xh" data-s="'+cx.s+'" style="--xc:'+cx.c+';--xl:'+cx.l+'px;--xt:'+cx.t+'px;--xg:'+cx.g+'px;--xd:'+Math.max(2,Math.round(cx.t*1.6))+'px;--xol:'+cx.ol+'px;opacity:'+cx.o/100+'"><i></i><i></i><i></i><i></i><b></b><u></u></div></div><button id="pzcx" type="button">'+t('pz_cxu')+'</button></div>';
@@ -5390,9 +5393,9 @@ function pzMe(){const pc=$('pzpc'),id=PID(),n=myName(),av=pfAv();
 
 /* ===== GUN GAME: unranked arena duel. Every round you win = next weapon on the ladder (the last one is the knife), every round the bot wins = it moves up its own ladder. First to the end wins. ===== */
 {const D={
-uk:{gm_gun:'Gun Game',gm_gun_s:'Без рейтингу · 1 проти 10 · 24 види зброї',gun_n:'Ви один проти 10 ботів на великій карті, усі з\u2019являються у випадкових місцях. Боти б\u2019ються і між собою, а ліворуч видно таблицю: хто вас випереджає. Зброя з 24: від пістолетів до снайперки, а фінал це ніж. Перші 4 зброї дають за 1 вбивство, далі більше: 2, з 10-ї по 3, з 15-ї по 4, з 20-ї по 5. Якщо загинули 3 рази на одній зброї, повертаєтесь на попередню. Хто першим пройде все, той переміг (бот теж може). Після смерті респавн за 3 секунди на новому місці. ELO не змінюється.',cn_md_gg:'Без рейтингу · Gun Game',gg_l:'GUN GAME',gg_bot:'Бот',gg_wins:'виграє Gun Game',gg_dn:'3 смерті: зброя нижче',gg_top:'ТОП',gg_pl:'ви',gg_gap:'до {b}: ще {n}'},
-ru:{gm_gun:'Gun Game',gm_gun_s:'Без рейтинга · 1 против 10 · 24 вида оружия',gun_n:'Вы один против 10 ботов на большой карте, все появляются в случайных местах. Боты дерутся и между собой, а слева видна таблица: кто вас опережает. Оружие из 24: от пистолетов до снайперки, а финал это нож. Первые 4 оружия даются за 1 убийство, дальше больше: 2, с 10-го по 3, с 15-го по 4, с 20-го по 5. Если погибли 3 раза на одном оружии, возвращаетесь на предыдущее. Кто первым пройдёт всё, тот победил (бот тоже может). После смерти респавн через 3 секунды на новом месте. ELO не меняется.',cn_md_gg:'Без рейтинга · Gun Game',gg_l:'GUN GAME',gg_bot:'Бот',gg_wins:'выигрывает Gun Game',gg_dn:'3 смерти: оружие ниже',gg_top:'ТОП',gg_pl:'вы',gg_gap:'до {b}: ещё {n}'},
-en:{gm_gun:'Gun Game',gm_gun_s:'Unranked · 1 vs 10 · 24 weapons',gun_n:'You alone against 10 bots on the big map, everyone spawns at random places. The bots fight each other too, and a board on the left shows who is ahead of you. 24 weapons: from pistols up to the sniper, and the final one is the knife. The first 4 weapons need 1 kill each, then more: 2 kills, from the 10th 3, from the 15th 4, from the 20th 5. Die 3 times on one weapon and you drop back to the previous one. The first to finish wins (a bot can too). After you die you respawn in 3 seconds somewhere else. ELO does not change.',cn_md_gg:'Unranked · Gun Game',gg_l:'GUN GAME',gg_bot:'Bot',gg_wins:'wins Gun Game',gg_dn:'3 deaths: weapon down',gg_top:'TOP',gg_pl:'you',gg_gap:'to {b}: {n} more'}};
+uk:{gm_gun:'Gun Game',gm_gun_s:'Без рейтингу · 1 проти 10 · 24 види зброї',gun_n:'Ви один проти 10 ботів на великій карті, усі з\u2019являються у випадкових місцях. Боти б\u2019ються і між собою, а ліворуч видно таблицю: хто вас випереджає. Зброя з 24: від пістолетів до снайперки, а фінал це ніж. Перші 4 зброї дають за 1 вбивство, далі більше: 2, з 10-ї по 3, з 15-ї по 4, з 20-ї по 5. Якщо загинули 3 рази на одній зброї, повертаєтесь на попередню. Хто першим пройде все, той переміг (бот теж може). Після смерті респавн за 3 секунди на новому місці. Звання не змінюється.',cn_md_gg:'Без рейтингу · Gun Game',gg_l:'GUN GAME',gg_bot:'Бот',gg_wins:'виграє Gun Game',gg_dn:'3 смерті: зброя нижче',gg_top:'ТОП',gg_pl:'ви',gg_gap:'до {b}: ще {n}'},
+ru:{gm_gun:'Gun Game',gm_gun_s:'Без рейтинга · 1 против 10 · 24 вида оружия',gun_n:'Вы один против 10 ботов на большой карте, все появляются в случайных местах. Боты дерутся и между собой, а слева видна таблица: кто вас опережает. Оружие из 24: от пистолетов до снайперки, а финал это нож. Первые 4 оружия даются за 1 убийство, дальше больше: 2, с 10-го по 3, с 15-го по 4, с 20-го по 5. Если погибли 3 раза на одном оружии, возвращаетесь на предыдущее. Кто первым пройдёт всё, тот победил (бот тоже может). После смерти респавн через 3 секунды на новом месте. Звание не меняется.',cn_md_gg:'Без рейтинга · Gun Game',gg_l:'GUN GAME',gg_bot:'Бот',gg_wins:'выигрывает Gun Game',gg_dn:'3 смерти: оружие ниже',gg_top:'ТОП',gg_pl:'вы',gg_gap:'до {b}: ещё {n}'},
+en:{gm_gun:'Gun Game',gm_gun_s:'Unranked · 1 vs 10 · 24 weapons',gun_n:'You alone against 10 bots on the big map, everyone spawns at random places. The bots fight each other too, and a board on the left shows who is ahead of you. 24 weapons: from pistols up to the sniper, and the final one is the knife. The first 4 weapons need 1 kill each, then more: 2 kills, from the 10th 3, from the 15th 4, from the 20th 5. Die 3 times on one weapon and you drop back to the previous one. The first to finish wins (a bot can too). After you die you respawn in 3 seconds somewhere else. Your rank does not change.',cn_md_gg:'Unranked · Gun Game',gg_l:'GUN GAME',gg_bot:'Bot',gg_wins:'wins Gun Game',gg_dn:'3 deaths: weapon down',gg_top:'TOP',gg_pl:'you',gg_gap:'to {b}: {n} more'}};
  for(const l in D)if(TX[l])Object.assign(TX[l],D[l]);
  const st=document.createElement('style');st.textContent='#ggh{position:fixed;left:50%;top:max(58px,env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;padding:6px 14px;background:rgba(8,6,4,.72);border-left:4px solid var(--accent);font-weight:700;font-size:clamp(13px,2vw,18px);letter-spacing:.04em;white-space:nowrap;pointer-events:none}#ggh small{opacity:.7;margin-left:10px;font-weight:600}body.pzon #ggh,body.setopen #ggh{display:none!important}';
  document.head.appendChild(st);const e=document.createElement('div');e.id='ggh';document.body.appendChild(e)}
@@ -5520,13 +5523,13 @@ function ldRun(){const L=$('loader'),bar=$('ldb'),txt=$('ldt'),t0=performance.no
     if((snd>=1&&fontsOk&&(performance.now()-(window.__ldGo||t0))>4300)||now>11000){clearInterval(iv);L.classList.add('out');setTimeout(()=>L.remove(),2000)}},80)}
 /* ===== init ===== */
 /* ===== Duel 2x2 (unranked): texts ===== */
-{const X={uk:{gm_duel2:'Дуель 2×2',gm_duel2_s:'Без рейтингу · 2 на 2 · до 5 раундів',duel2_n:'Ви з напарником проти двох ботів на тій самій компактній арені. ELO не змінюється: просто для гри.',cn_md_d2:'Без рейтингу · Дуель 2×2'},
- ru:{gm_duel2:'Дуэль 2×2',gm_duel2_s:'Без рейтинга · 2 на 2 · до 5 раундов',duel2_n:'Вы с напарником против двух ботов на той же компактной арене. ELO не меняется: просто для игры.',cn_md_d2:'Без рейтинга · Дуэль 2×2'},
- en:{gm_duel2:'Duel 2v2',gm_duel2_s:'Unranked · 2v2 · first to 5 rounds',duel2_n:'You and a teammate against two bots in the same compact arena. ELO does not change: just for fun.',cn_md_d2:'Unranked · 2v2 Duel'},
- pt:{gm_duel2:'Duelo 2x2',gm_duel2_s:'Sem ranking · 2x2 · até 5 rodadas',duel2_n:'Você e um parceiro contra dois bots na mesma arena compacta. O ELO não muda: só para jogar.',cn_md_d2:'Sem ranking · Duelo 2x2'},
- zh:{gm_duel2:'决斗 2v2',gm_duel2_s:'非排位 · 2v2 · 先赢 5 回合',duel2_n:'你和队友在同一个紧凑竞技场对抗两名机器人。不影响 ELO，纯娱乐。',cn_md_d2:'非排位 · 2v2 决斗'},
- ja:{gm_duel2:'デュエル 2v2',gm_duel2_s:'ランクなし · 2v2 · 5ラウンド先取',duel2_n:'同じコンパクトなアリーナで、味方と2人でボット2体と戦います。ELOは変わりません。',cn_md_d2:'ランクなし · 2v2 デュエル'},
- es:{gm_duel2:'Duelo 2v2',gm_duel2_s:'Sin clasificar · 2v2 · primero a 5 rondas',duel2_n:'Tú y un compañero contra dos bots en la misma arena compacta. El ELO no cambia: solo para jugar.',cn_md_d2:'Sin clasificar · Duelo 2v2'}};
+{const X={uk:{gm_duel2:'Дуель 2×2',gm_duel2_s:'Без рейтингу · 2 на 2 · до 5 раундів',duel2_n:'Ви з напарником проти двох ботів на тій самій компактній арені. Звання не змінюється: просто для гри.',cn_md_d2:'Без рейтингу · Дуель 2×2'},
+ ru:{gm_duel2:'Дуэль 2×2',gm_duel2_s:'Без рейтинга · 2 на 2 · до 5 раундов',duel2_n:'Вы с напарником против двух ботов на той же компактной арене. Звание не меняется: просто для игры.',cn_md_d2:'Без рейтинга · Дуэль 2×2'},
+ en:{gm_duel2:'Duel 2v2',gm_duel2_s:'Unranked · 2v2 · first to 5 rounds',duel2_n:'You and a teammate against two bots in the same compact arena. Your rank does not change: just for fun.',cn_md_d2:'Unranked · 2v2 Duel'},
+ pt:{gm_duel2:'Duelo 2x2',gm_duel2_s:'Sem ranking · 2x2 · até 5 rodadas',duel2_n:'Você e um parceiro contra dois bots na mesma arena compacta. A patente não muda: só para jogar.',cn_md_d2:'Sem ranking · Duelo 2x2'},
+ zh:{gm_duel2:'决斗 2v2',gm_duel2_s:'非排位 · 2v2 · 先赢 5 回合',duel2_n:'你和队友在同一个紧凑竞技场对抗两名机器人。不影响军衔，纯娱乐。',cn_md_d2:'非排位 · 2v2 决斗'},
+ ja:{gm_duel2:'デュエル 2v2',gm_duel2_s:'ランクなし · 2v2 · 5ラウンド先取',duel2_n:'同じコンパクトなアリーナで、味方と2人でボット2体と戦います。階級は変わりません。',cn_md_d2:'ランクなし · 2v2 デュエル'},
+ es:{gm_duel2:'Duelo 2v2',gm_duel2_s:'Sin clasificar · 2v2 · primero a 5 rondas',duel2_n:'Tú y un compañero contra dos bots en la misma arena compacta. El rango no cambia: solo para jugar.',cn_md_d2:'Sin clasificar · Duelo 2v2'}};
  for(const l in X)if(TX[l])Object.assign(TX[l],X[l])}
 Object.assign(TX.uk,{gm_train:'Тренування',gm_train_s:'Без рейтингу · мішені стоять · безліміт патронів',train_n:'Порожній полігон без перешкод. Мішені стоять на місці й з’являються знову після вбивства. Патронів безліміт, а зброю можна змінити на B.',tr_k:'УБИТО',tr_t:'ТРЕНУВАННЯ',tr_s:'полігон'});
 Object.assign(TX.ru,{gm_train:'Тренировка',gm_train_s:'Без рейтинга · мишени стоят · бесконечные патроны',train_n:'Пустой полигон без препятствий. Мишени стоят на месте и появляются снова после убийства. Патроны бесконечные, оружие меняется на B.',tr_k:'УБИТО',tr_t:'ТРЕНИРОВКА',tr_s:'полигон'});
@@ -5545,34 +5548,34 @@ Object.assign(TX.ja,{gm_bhop:'バニーホップ',gm_bhop_s:'パルクール · 
 Object.assign(TX.es,{gm_bhop:'Bhop',gm_bhop_s:'Parkour · plataformas · cronómetro',bhop_n:'Parkour sobre el abismo: salta entre plataformas, pasa los checkpoints y llega a la meta. En PC corre y salta, y usa bunnyhop en los tramos largos (mantén Espacio y haz strafe A/D). En móvil corre hacia delante y toca saltar. Z — checkpoint, Y — reiniciar.'});
 /* ===== training range: coming soon ===== */
 {const st=document.createElement('style');st.textContent='.mcard.soon{opacity:.5;cursor:not-allowed;position:relative;filter:grayscale(.6)}.mcard .soonb{margin-left:auto;font-style:normal;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;color:#1a1209;background:var(--accent)}';document.head.appendChild(st)}
-{const X={uk:'Ви з напарником проти двох ботів на маленькому вантажному дворі. Дві вантажівки перекривають центр: обходьте ліворуч, праворуч або прориваєтесь між ними. ELO не змінюється.',
- ru:'Вы с напарником против двух ботов на маленьком грузовом дворе. Два грузовика перекрывают центр: обходите слева, справа или прорывайтесь между ними. ELO не меняется.',
- en:'You and a teammate against two bots in a small cargo yard. Two trucks block the middle: go left, right or push through the gap between them. ELO does not change.',
- pt:'Você e um parceiro contra dois bots em um pequeno pátio de cargas. Dois caminhões bloqueiam o centro: vá pela esquerda, pela direita ou passe entre eles. O ELO não muda.',
- zh:'你和队友在小型货场对抗两名机器人。两辆卡车挡住中路：从左侧、右侧绕行，或从车间缝隙突破。不影响 ELO。',
- ja:'小さな貨物ヤードで、味方と2人でボット2体と戦います。2台のトラックが中央をふさいでいます。左右から回るか、間を突破しましょう。ELOは変わりません。',
- es:'Tú y un compañero contra dos bots en un pequeño patio de carga. Dos camiones bloquean el centro: ve por la izquierda, por la derecha o cruza entre ellos. El ELO no cambia.'};
+{const X={uk:'Ви з напарником проти двох ботів на маленькому вантажному дворі. Дві вантажівки перекривають центр: обходьте ліворуч, праворуч або прориваєтесь між ними. Звання не змінюється.',
+ ru:'Вы с напарником против двух ботов на маленьком грузовом дворе. Два грузовика перекрывают центр: обходите слева, справа или прорывайтесь между ними. Звание не меняется.',
+ en:'You and a teammate against two bots in a small cargo yard. Two trucks block the middle: go left, right or push through the gap between them. Your rank does not change.',
+ pt:'Você e um parceiro contra dois bots em um pequeno pátio de cargas. Dois caminhões bloqueiam o centro: vá pela esquerda, pela direita ou passe entre eles. A patente não muda.',
+ zh:'你和队友在小型货场对抗两名机器人。两辆卡车挡住中路：从左侧、右侧绕行，或从车间缝隙突破。不影响军衔。',
+ ja:'小さな貨物ヤードで、味方と2人でボット2体と戦います。2台のトラックが中央をふさいでいます。左右から回るか、間を突破しましょう。階級は変わりません。',
+ es:'Tú y un compañero contra dos bots en un pequeño patio de carga. Dos camiones bloquean el centro: ve por la izquierda, por la derecha o cruza entre ellos. El rango no cambia.'};
  for(const l in X)if(TX[l])TX[l].depot_n=X[l]}
-{const X={uk:'Один на один із ботом на вантажному дворі: дві вантажівки перекривають центр. Перемоги дають ELO, поразки віднімають.',
- ru:'Один на один с ботом на грузовом дворе: два грузовика перекрывают центр. Победы дают ELO, поражения отнимают.',
- en:'One on one against a bot in a cargo yard where two trucks block the middle. Wins give ELO, losses take it away.',
- pt:'Um contra um contra um bot em um pátio de cargas com dois caminhões bloqueando o centro. Vitórias dão ELO, derrotas tiram.',
- zh:'在货场与机器人一对一，两辆卡车挡住中路。胜利增加 ELO，失败扣除。',
- ja:'2台のトラックが中央をふさぐ貨物ヤードでボットと1対1。勝つとELOが増え、負けると減ります。',
- es:'Uno contra uno frente a un bot en un patio de carga con dos camiones que bloquean el centro. Ganar da ELO y perder lo quita.'};
+{const X={uk:'Один на один із ботом на вантажному дворі: дві вантажівки перекривають центр. Перемоги підвищують звання, поразки знижують.',
+ ru:'Один на один с ботом на грузовом дворе: два грузовика перекрывают центр. Победы повышают звание, поражения понижают.',
+ en:'One on one against a bot in a cargo yard where two trucks block the middle. Wins raise your rank, losses lower it.',
+ pt:'Um contra um contra um bot em um pátio de cargas com dois caminhões bloqueando o centro. Vitórias sobem a patente, derrotas a reduzem.',
+ zh:'在货场与机器人一对一，两辆卡车挡住中路。胜利晋升军衔，失败降级。',
+ ja:'2台のトラックが中央をふさぐ貨物ヤードでボットと1対1。勝つと階級が上がり、負けると下がります。',
+ es:'Uno contra uno frente a un bot en un patio de carga con dos camiones que bloquean el centro. Ganar sube tu rango y perder lo baja.'};
  for(const l in X)if(TX[l])TX[l].depot1_n=X[l]}
 const modeIcon=g=>g==='bhop'?'<svg viewBox="0 0 24 24"><path d="M2 21h5v-5h5v-5h5V6h5"/><path d="M14 3l3 3-3 3"/></svg>':g==='gun'?'<svg viewBox="0 0 24 24"><path d="M3 16V6M8 16V9M13 16V12M18 16V15M2 20h20"/><path d="M18 4l2 2-2 2"/></svg>':g==='train'?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg>':g==='duel2'?'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/><path d="M8 5V2M16 5V2M8 22v-3M16 22v-3"/></svg>':g==='duel'?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="M16 9l3-3M18 3l3 1M20 6l1 3"/></svg>';
 function renderMode(){
   if(CFG.gm==='train'){CFG.gm='bomb';save()}
   const g=CFG.gm==='duel'?'duel':CFG.gm==='duel2'?'duel2':CFG.gm==='gun'?'gun':CFG.gm==='train'?'train':CFG.gm==='bhop'?'bhop':'bomb',d=g==='duel',d2=g==='duel2'||g==='gun'||g==='train',el=CFG.elo,rk=rkIdx(el);
-  $('modeBtn').innerHTML=modeIcon(g)+'<span><small>'+t('md_sel')+' · '+(d?'ELO '+el+' · '+t('rk'+rk):g==='train'?t('gm_train_s'):g==='bhop'?t('gm_bhop_s'):t('df'+CFG.diff))+'</small><b>'+t('gm_'+g)+' · '+(d2Depot()?'DEPOT':d||(d2&&g!=='gun')?'ARENA':mapName())+'</b></span><i>▾</i>';
+  $('modeBtn').innerHTML=modeIcon(g)+'<span><small>'+t('md_sel')+' · '+(d?t('rk'+rk):g==='train'?t('gm_train_s'):g==='bhop'?t('gm_bhop_s'):t('df'+CFG.diff))+'</small><b>'+t('gm_'+g)+' · '+(d2Depot()?'DEPOT':d||(d2&&g!=='gun')?'ARENA':mapName())+'</b></span><i>▾</i>';
   const M=$('mdModes');M.innerHTML=['bomb','duel','duel2','gun','bhop'].map(k=>'<button class="card mcard'+(g===k?' sel':'')+(k==='train'?' soon':'')+'" data-gm="'+k+'"'+(k==='train'?' disabled':'')+'>'+modeIcon(k)+'<span><b>'+t('gm_'+k)+'</b><small>'+(k==='train'?t('sh_soon')+'…':t('gm_'+k+'_s'))+'</small></span>'+(k==='train'?'<em class="soonb">'+t('sh_soon')+'</em>':'')+'</button>').join('');
   M.querySelectorAll('[data-gm]:not([disabled])').forEach(b=>b.onclick=()=>{CFG.gm=b.dataset.gm;save();renderMode()});
   let h;
-  if(d){const nx=rk<4?RK[rk+1]:null,pg=nx?(el-RK[rk])/(nx-RK[rk]):1,lv=Math.round(Math.min(1,el/1600)*100);
+  if(d){const nx=rk<RK.length-1?RK[rk+1]:null,pg=nx?(el-RK[rk])/(nx-RK[rk]):1,lv=Math.round(Math.min(1,el/1600)*100);
     h='<canvas id="mdMap" width="168" height="252"></canvas><div class="md-in"><h4>'+t('mp_l')+'</h4><h3>'+(d2Depot()?'DEPOT':'ARENA')+'</h3><p>'+t(d2Depot()?'depot1_n':'duel_n')+'</p>'
      +'<h4>'+t('dn_map')+'</h4><div class="dfrow">'+['arena','depot'].map(m=>'<button class="card'+((CFG.d1map==='depot'?'depot':'arena')===m?' sel':'')+'" data-d1m="'+m+'"><b>'+m.toUpperCase()+'</b></button>').join('')+'</div>'
-     +'<div class="elo"><b>'+el+'</b><span>'+t('rk'+rk)+'</span></div><div class="mbar"><i style="width:'+Math.round(pg*100)+'%"></i></div>'
+     +'<div class="elo"><span>★ '+t('rk'+rk)+'</span></div><div class="mbar"><i style="width:'+Math.round(pg*100)+'%"></i></div>'
      +'<small class="n">'+(nx?t('nxt').replace('{r}',t('rk'+(rk+1))).replace('{n}',nx-el):t('max_rk'))+'</small>'
      +'<h4>'+t('bl_l')+' · '+lv+'%</h4><div class="mbar"><i style="width:'+lv+'%"></i></div><small class="n">'+t('bl_n')+'</small></div>'}
   else h='<canvas id="mdMap" width="168" height="252"></canvas><div class="md-in"><h4>'+t('mp_l')+'</h4><h3>'+(g==='duel2'&&d2Depot()?'DEPOT':d2&&g!=='gun'?'ARENA':mapName())+'</h3><p>'+t(g==='bhop'?'bhop_n':g==='train'?'train_n':g==='gun'?'gun_n':g==='duel2'&&d2Depot()?'depot_n':d2?'duel2_n':'bomb_n')+'</p>'+(g==='train'||g==='bhop'?'':'<h4>'+t('df_t')+'</h4><div class="dfrow">'
@@ -6715,6 +6718,127 @@ window.mxPeers=function(peers){
 window.mxLeave=leave;
 $('mxch').addEventListener('click',function(){mxChatOpen()});$('mxmic').addEventListener('click',function(){mxMic()});
 setInterval(function(){var on=!!(MP.on&&started);document.body.classList.toggle('mpon',on);if(!on&&frm.style.display==='flex')close(false);ui()},500);
+})();
+</script>
+<script>
+/* ===== FragX x Faceit bridge ===== */
+(function(){
+'use strict';
+function fxSha(b){var K=[],H=[],n=2,c=0,i,j;function f(x){return (x-Math.floor(x))*4294967296|0}
+ while(c<64){var p=true;for(i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(c<8)H[c]=f(Math.pow(n,1/2));K[c++]=f(Math.pow(n,1/3))}n++}
+ var l=b.length,m=b.slice();m.push(128);while(m.length%64!==56)m.push(0);var bits=l*8;for(i=7;i>=0;i--)m.push(Math.floor(bits/Math.pow(2,8*i))&255);
+ function R(x,s){return x>>>s|x<<32-s}
+ for(j=0;j<m.length;j+=64){var w=[],v=H.slice();for(i=0;i<64;i++){if(i<16)w[i]=m[j+4*i]<<24|m[j+4*i+1]<<16|m[j+4*i+2]<<8|m[j+4*i+3];else{var x=w[i-15],y=w[i-2];w[i]=w[i-16]+(R(x,7)^R(x,18)^x>>>3)+w[i-7]+(R(y,17)^R(y,19)^y>>>10)|0}
+   var a=v[0],e=v[4],t1=v[7]+(R(e,6)^R(e,11)^R(e,25))+(e&v[5]^~e&v[6])+K[i]+w[i]|0,t2=(R(a,2)^R(a,13)^R(a,22))+(a&v[1]^a&v[2]^v[1]&v[2])|0;v=[t1+t2|0,a,v[1],v[2],v[3]+t1|0,e,v[5],v[6]]}
+  for(i=0;i<8;i++)H[i]=H[i]+v[i]|0}
+ var o=[];H.forEach(function(h){o.push(h>>>24&255,h>>>16&255,h>>>8&255,h&255)});return o}
+function fxBytes(s){return Array.from(unescape(encodeURIComponent(String(s))),function(ch){return ch.charCodeAt(0)})}
+function fxSign(key,r){var msg=['fx1',r.match,r.side||'',r.a,r.b,r.k,r.d,r.hs,r.mvp].join('|'),k=fxBytes(key);if(k.length>64)k=fxSha(k);while(k.length<64)k.push(0);
+ return fxSha(k.map(function(x){return x^92}).concat(fxSha(k.map(function(x){return x^54}).concat(fxBytes(msg))))).map(function(x){return(256+x).toString(16).slice(1)}).join('')}
+var Q;try{Q=new URLSearchParams(location.search)}catch(e){return}
+var mode=Q.get('faceit'),LS={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var GVER='2026.11.28-4';try{localStorage.setItem('fx_game_version',JSON.stringify(GVER))}catch(e){}
+var LANG=Q.get('lang')||'uk',TXT={
+ title:['FragX Faceit','FragX Faceit','FragX Faceit','FragX Faceit','FragX Faceit'],
+ link:['Передати акаунт у Faceit','Send account to Faceit','Wyślij konto do Faceit','Konto an Faceit senden','Odeslat účet do Faceit'],
+ noacc:['Увійди або створи акаунт у профілі гри.','Log in or create an account in your game profile.','Zaloguj się lub załóż konto w profilu gry.','Melde dich im Spielprofil an.','Přihlas se v herním profilu.'],
+ match:['Матч: бомба, рівень {0}, до 7 перемог','Match: bomb, level {0}, first to 7','Mecz: bomba, poziom {0}, do 7 wygranych','Match: Bombe, Level {0}, bis 7 Siege','Zápas: bomba, úroveň {0}, do 7 výher'],
+ mp:['Матч гравців, кімната {0}, до 5 перемог','Player match, room {0}, first to 5','Mecz graczy, pokój {0}, do 5 wygranych','Spieler-Match, Raum {0}, bis 5 Siege','Zápas hráčů, místnost {0}, do 5 výher'],
+ conn:['Підключення до сервера…','Connecting to server…','Łączenie z serwerem…','Verbinde mit Server…','Připojování k serveru…'],
+ off:['Мультиплеєр недоступний. Перевір інтернет і перезавантаж.','Multiplayer unavailable. Check your connection and reload.','Multiplayer niedostępny. Sprawdź internet i odśwież.','Multiplayer nicht verfügbar. Verbindung prüfen und neu laden.','Multiplayer není dostupný. Zkontroluj připojení a obnov stránku.'],
+ wait:['Чекаємо суперника…','Waiting for opponent…','Czekamy na przeciwnika…','Warte auf Gegner…','Čekáme na soupeře…'],
+ ready:['Суперник у кімнаті','Opponent is in the room','Przeciwnik jest w pokoju','Gegner ist im Raum','Soupeř je v místnosti'],
+ play:['Грати','Play','Graj','Spielen','Hrát'],
+ hide:['Сховати','Hide','Ukryj','Ausblenden','Skrýt'],
+ done:['Результат {0}:{1} підписано','Result {0}:{1} signed','Wynik {0}:{1} podpisany','Ergebnis {0}:{1} signiert','Výsledek {0}:{1} podepsán'],
+ back:['Повернутись у Faceit','Back to Faceit','Wróć do Faceit','Zurück zu Faceit','Zpět do Faceit'],
+ code:['Код результату (якщо не підтягнеться сам)','Result code (if not loaded automatically)','Kod wyniku (jeśli nie wczyta się sam)','Ergebniscode (falls nicht automatisch)','Kód výsledku (pokud se nenačte sám)'],
+ taint:['Увімкнено адмін-функції: результат не зараховується.','Admin features were used: the result does not count.','Użyto funkcji admina: wynik się nie liczy.','Admin-Funktionen genutzt: Ergebnis zählt nicht.','Byly použity admin funkce: výsledek se nepočítá.'],
+ noadm:['Чіти й адмін-функції вимкнено в матчах Faceit.','Cheats and admin tools are disabled in Faceit matches.','Cheaty i funkcje admina są wyłączone w meczach Faceit.','Cheats und Admin-Funktionen sind in Faceit-Matches deaktiviert.','Cheaty a admin funkce jsou v zápasech Faceit vypnuty.'],
+ wallet:['Faceit: +{0} монет гри','Faceit: +{0} game coins','Faceit: +{0} monet gry','Faceit: +{0} Spielmünzen','Faceit: +{0} herních mincí']};
+function L(k,a,b){var i=['uk','en','pl','de','cs'].indexOf(LANG);return TXT[k][i<0?0:i].replace('{0}',a).replace('{1}',b)}
+function b64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function back(hash){try{var u=new URL(Q.get('return')||'/FragX_Faceit.html',location.href);if(!/^(https?|file):$/.test(u.protocol))return;u.hash=hash;location.href=u.href}catch(e){}}
+function acc(){try{var a=curAccRaw();return a&&a.id?a:null}catch(e){return null}}
+
+/* профіль гри для Faceit + обмін монет Faceit на монети гри */
+function sync(){var a=acc();if(!a)return;LS.set('fx_game_profile',{id:String(a.id),nick:String(a.n).slice(0,16)});
+  var w=LS.get('fx_wallet')||[],done=LS.get('fx_wallet_done')||[],add=0;
+  w.forEach(function(x){var c=Math.floor(+x.coins);if(x&&x.pid===String(a.id)&&done.indexOf(x.id)<0&&c>0&&c<=100000){add+=c;done.push(x.id)}});
+  if(add){CFG.coins=(CFG.coins||0)+add;LS.set('fx_wallet_done',done);save();try{accSave();refreshAcc()}catch(e){}toast(L('wallet',add))}}
+setInterval(sync,2000);
+
+var box,msg,row,hidden=false;
+function ui(){if(box)return;box=document.createElement('div');box.id='fxbr';
+  box.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;width:min(420px,calc(100vw - 20px));box-sizing:border-box;background:#16181d;color:#eceef2;border:1px solid #e5202e;border-radius:10px;padding:12px 14px;font:14px/1.45 system-ui,sans-serif;text-align:center;pointer-events:auto';
+  box.innerHTML='<b style="letter-spacing:.06em">'+L('title')+' · v'+GVER+'</b><div class="fxm"></div><div class="fxr" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"></div>';
+  var st=document.createElement('style');st.textContent='body>#fxbr#fxbr:not([data-off]){display:block!important}body>#fxbr#fxbr[data-off]{display:none!important}';document.head.appendChild(st);
+  document.body.appendChild(box);msg=box.querySelector('.fxm');row=box.querySelector('.fxr')}
+function btn(text,fn,ghost){var b=document.createElement('button');b.type='button';b.textContent=text;b.style.cssText='font:700 14px system-ui;padding:8px 14px;border-radius:7px;cursor:pointer;color:#fff;border:1px solid #e5202e;background:'+(ghost?'transparent':'#e5202e');b.onclick=function(e){e.stopPropagation();fn()};row.appendChild(b);return b}
+function show(text){ui();box.removeAttribute('data-off');msg.textContent=text;row.innerHTML=''}
+function toast(text){var d=document.createElement('div');d.textContent=text;d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;background:#16181d;color:#3ddc84;border:1px solid #3ddc84;border-radius:8px;padding:8px 14px;font:700 14px system-ui';document.body.appendChild(d);setTimeout(function(){d.remove()},4000)}
+
+if(mode==='link'){var tick=function(){var a=acc();show(a?a.n+' · #'+a.id:L('noacc'));
+    if(a)btn(L('link'),function(){back('fxlink='+b64({id:String(a.id),nick:String(a.n).slice(0,16),v:GVER}))});btn(L('hide'),function(){clearInterval(iv);box.setAttribute('data-off','')},true)},last,iv;
+  tick();last=acc()&&acc().id;iv=setInterval(function(){var id=acc()&&acc().id;if(id!==last){last=id;tick()}},1000);return}
+if(mode!=='match'&&mode!=='mp')return;
+
+var PVP=mode==='mp',ID=String(Q.get('match')||''),KEY=String(Q.get('k')||''),SIDE=PVP?(Q.get('side')==='b'?'b':'a'):'',LVL=Math.max(1,Math.min(10,+Q.get('lvl')||1)),ROOM=String(Q.get('room')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+if(!ID||!KEY||(PVP&&ROOM.length<4))return;
+var FX={on:true,mvp:0,taint:false,sent:false};window.FXB=FX;
+function cheats(){try{if(Object.keys(ADMF).some(function(k){return !!ADMF[k]}))return true}catch(e){}try{if(DEV&&DEV.god)return true}catch(e){}return false}
+/* ЗАБОРОНА чітів і адмін-функцій у матчах Faceit: панель недоступна, прапорці скидаються, спроба анулює результат */
+var NOADM_SHOWN=false;
+function noAdm(){if(!NOADM_SHOWN&&started){NOADM_SHOWN=true;try{toast(L('noadm'))}catch(e){}}}
+function lockCheats(){
+  var tried=false;
+  try{if(ADM||DEVM){tried=true;ADM=false;DEVM=false}}catch(e){}
+  try{Object.keys(ADMF).forEach(function(k){if(ADMF[k]){tried=true;ADMF[k]=false}})}catch(e){}
+  try{if(DEV&&DEV.god){tried=true;DEV.god=false}}catch(e){}
+  if(tried&&started){FX.taint=true;noAdm()}
+}
+setInterval(function(){if(FX.on)lockCheats()},100);
+try{var oRA=renderAdm;renderAdm=function(){if(FX.on){var b=document.getElementById('s-adm');if(b)b.innerHTML='<p>'+L('noadm')+'</p>';return}return oRA.apply(this,arguments)}}catch(e){}
+try{var oAA=admApply;admApply=function(){if(FX.on){FX.taint=true;noAdm();return}return oAA.apply(this,arguments)}}catch(e){}
+try{var oGA=grApply;grApply=function(){if(FX.on){return}return oGA.apply(this,arguments)}}catch(e){}
+try{var oDPl=devPlant;devPlant=function(){if(FX.on){FX.taint=true;noAdm();return}return oDPl.apply(this,arguments)}}catch(e){}
+try{var oER=endRound;endRound=function(w,why){if(FX.on&&why==='adm'){FX.taint=true;noAdm();return}return oER.apply(this,arguments)}}catch(e){}
+
+var oApply=applyMode;applyMode=function(){if(FX.on&&!PVP)CFG.gm='bomb';var r=oApply.apply(this,arguments);if(FX.on&&!PVP)MWIN=7;return r};
+var oDp=dpBase;dpBase=function(LL){return oDp(LL!=null?LL:(FX.on&&!PVP?.12+LVL*.088:LL))};
+var oMvp=showMvp;showMvp=function(){var r=oMvp.apply(this,arguments);try{var m=document.querySelector('#mvp b');if(m&&m.textContent===t('you').toUpperCase())FX.mvp++}catch(e){}return r};
+var oEnd=endMatch;endMatch=function(fw,loud,adm){var was=matchOver||!started,r=oEnd.apply(this,arguments);if(!was&&FX.on&&!FX.sent)report(adm);return r};
+
+function report(adm){FX.sent=true;if(adm||FX.taint||cheats()){show(L('taint'));btn(L('back'),function(){back('')});return}
+  var a=SC[team]|0,b=SC[enemy()]|0,res={match:ID,a:a,b:b,k:S_.k|0,d:S_.d|0,hs:S_.hs|0,mvp:Math.min(FX.mvp,a)};if(PVP)res.side=SIDE;res.sig=fxSign(KEY,res);
+  LS.set('fx_match_result',res);if(PVP&&MP.room)MP.room.presence({fxr:res}).catch(function(){});
+  var code=b64(res);var n=document.getElementById('enew');if(n)n.style.display='none';
+  show(L('done',a,b));btn(L('back'),function(){back('fxres='+encodeURIComponent(code))});
+  setTimeout(function(){back('fxres='+encodeURIComponent(code))},7000);
+  var i=document.createElement('input');i.readOnly=true;i.value=code;i.setAttribute('aria-label',L('code'));i.title=L('code');i.style.cssText='width:100%;margin-top:6px;background:#0d0e11;color:#8d93a0;border:1px solid #2b2f37;border-radius:6px;padding:6px';i.onclick=function(){i.select()};row.appendChild(i)}
+
+function startGame(){box.setAttribute('data-off','');
+  if(PVP){var want=SIDE==='a'?'T':'CT',oSide=sideSelect;sideSelect=function(cb){sideSelect=oSide;oSide(cb);setTimeout(function(){sdPick(want)},400)};mpPlay()}
+  else{CFG.gm='bomb';var oS=sideSelect;sideSelect=function(cb){sideSelect=oS;oS(cb);setTimeout(function(){sdPick(Math.random()<.5?'T':'CT')},400)};document.getElementById('start').click()}}
+
+function manual(){show(L('match',LVL));btn(L('play'),startGame);btn(L('back'),function(){back('')},true)}
+if(!PVP){manual();
+  /* автозапуск матчу: кнопка «Грати» лишається запасною, якщо гра не стартувала */
+  var tries=0,ia=setInterval(function(){
+    if(started||FX.sent){clearInterval(ia);return}
+    if(++tries<3||connBusy||sideSel)return;
+    clearInterval(ia);startGame();
+    setTimeout(function(){if(!started&&!FX.sent){box.removeAttribute('data-off');manual()}},9000)},600);
+  return}
+var t0=Date.now(),joined=false,state='';
+var autoGo=false;
+function paint(s){if(s===state)return;state=s;show(L('mp',ROOM.toUpperCase())+' · '+L(s));if(s==='ready'||s==='wait')btn(L('play'),startGame);btn(L('back'),function(){back('')},true);
+  if(s==='ready'&&!autoGo){autoGo=true;setTimeout(function(){if(!started&&!FX.sent)startGame()},1500)}}
+paint('conn');
+var iv2=setInterval(function(){if(started||FX.sent){clearInterval(iv2);return}
+  if(!MP.api){if(Date.now()-t0>20000)paint('off');return}
+  if(!joined){joined=true;Promise.resolve(mpJoin(ROOM,SIDE==='a')).then(function(){if(!MP.room){joined=false;return}if(SIDE==='a')mpSetCfg('md','bomb')});return}
+  if(MP.room)paint(Object.keys(MP.rp).length?'ready':'wait')},1000);
 })();
 </script>
 </body>
