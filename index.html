@@ -6737,10 +6737,11 @@ function fxSign(key,r){var msg=['fx1',r.match,r.side||'',r.a,r.b,r.k,r.d,r.hs,r.
  return fxSha(k.map(function(x){return x^92}).concat(fxSha(k.map(function(x){return x^54}).concat(fxBytes(msg))))).map(function(x){return(256+x).toString(16).slice(1)}).join('')}
 var Q;try{Q=new URLSearchParams(location.search)}catch(e){return}
 var mode=Q.get('faceit'),LS={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var GVER='2026.11.28-6';try{localStorage.setItem('fx_game_version',JSON.stringify(GVER))}catch(e){}
+var GVER='2026.11.28-7';try{localStorage.setItem('fx_game_version',JSON.stringify(GVER))}catch(e){}
 var LANG=Q.get('lang')||'uk',TXT={
  ranked:['Почати рейтингову гру (Faceit)','Start ranked match (Faceit)','Rozpocznij mecz rankingowy (Faceit)','Ranglistenspiel starten (Faceit)','Spustit hodnocený zápas (Faceit)'],
  info:['Закладка · рівень {0} · до 7 перемог','Bomb defusal · level {0} · first to 7','Bomba · poziom {0} · do 7 wygranych','Bombe · Level {0} · bis 7 Siege','Bomba · úroveň {0} · do 7 výher'],
+ infoduel:['Дуель 1 на 1 · рівень {0} · до 5 перемог','1v1 duel · level {0} · first to 5','Pojedynek 1v1 · poziom {0} · do 5 wygranych','1v1-Duell · Level {0} · bis 5 Siege','Duel 1v1 · úroveň {0} · do 5 výher'],
  infomp:['Кімната {0} · до 5 перемог · {1}','Room {0} · first to 5 · {1}','Pokój {0} · do 5 wygranych · {1}','Raum {0} · bis 5 Siege · {1}','Místnost {0} · do 5 výher · {1}'],
  title:['FragX Faceit','FragX Faceit','FragX Faceit','FragX Faceit','FragX Faceit'],
  link:['Передати акаунт у Faceit','Send account to Faceit','Wyślij konto do Faceit','Konto an Faceit senden','Odeslat účet do Faceit'],
@@ -6788,6 +6789,7 @@ if(mode!=='match'&&mode!=='mp')return;
 
 var PVP=mode==='mp',ID=String(Q.get('match')||''),KEY=String(Q.get('k')||''),SIDE=PVP?(Q.get('side')==='b'?'b':'a'):'',LVL=Math.max(1,Math.min(10,+Q.get('lvl')||1)),ROOM=String(Q.get('room')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
 if(!ID||!KEY||(PVP&&ROOM.length<4))return;
+var DUEL=!PVP&&Q.get('mode')==='duel';
 var FX={on:true,mvp:0,taint:false,sent:false};window.FXB=FX;
 function cheats(){try{if(Object.keys(ADMF).some(function(k){return !!ADMF[k]}))return true}catch(e){}try{if(DEV&&DEV.god)return true}catch(e){}return false}
 /* ЗАБОРОНА чітів і адмін-функцій у матчах Faceit: панель недоступна, прапорці скидаються, спроба анулює результат */
@@ -6807,7 +6809,10 @@ try{var oGA=grApply;grApply=function(){if(FX.on){return}return oGA.apply(this,ar
 try{var oDPl=devPlant;devPlant=function(){if(FX.on){FX.taint=true;noAdm();return}return oDPl.apply(this,arguments)}}catch(e){}
 try{var oER=endRound;endRound=function(w,why){if(FX.on&&why==='adm'){FX.taint=true;noAdm();return}return oER.apply(this,arguments)}}catch(e){}
 
-var oApply=applyMode;applyMode=function(){if(FX.on&&!PVP)CFG.gm='bomb';var r=oApply.apply(this,arguments);if(FX.on&&!PVP)MWIN=7;return r};
+var oApply=applyMode;applyMode=function(){if(FX.on&&!PVP)CFG.gm=DUEL?'duel':'bomb';var r=oApply.apply(this,arguments);if(FX.on&&!PVP)MWIN=DUEL?5:7;return r};
+/* матч Faceit не чіпає ранг власної дуелі гри і не штрафує за вихід */
+var oDR=duelResult;duelResult=function(){if(FX.on){document.getElementById('eelo').style.display='none';return}return oDR.apply(this,arguments)};
+var oLI=lvInfo;lvInfo=function(){return FX.on?{duel:false,free:true}:oLI.apply(this,arguments)};
 var oDp=dpBase;dpBase=function(LL){return oDp(LL!=null?LL:(FX.on&&!PVP?.12+LVL*.088:LL))};
 var oMvp=showMvp;showMvp=function(){var r=oMvp.apply(this,arguments);try{var m=document.querySelector('#mvp b');if(m&&m.textContent===t('you').toUpperCase())FX.mvp++}catch(e){}return r};
 var oEnd=endMatch;endMatch=function(fw,loud,adm){var was=matchOver||!started,r=oEnd.apply(this,arguments);if(!was&&FX.on&&!FX.sent)report(adm);return r};
@@ -6824,7 +6829,7 @@ function report(adm){FX.sent=true;if(adm||FX.taint||cheats()){show(L('taint'));b
 var st=document.getElementById('start'),origStart=st.onclick,armed=false,idle=0;
 function startGame(){if(started||FX.sent||connBusy||sideSel)return;armed=true;idle=0;if(box)box.setAttribute('data-off','');
   if(PVP){var want=SIDE==='a'?'T':'CT',oSide=sideSelect;sideSelect=function(cb){sideSelect=oSide;oSide(cb);setTimeout(function(){sdPick(want)},400)};mpPlay()}
-  else{CFG.gm='bomb';applyMode();var oS=sideSelect;sideSelect=function(cb){sideSelect=oS;oS(cb);setTimeout(function(){sdPick(Math.random()<.5?'T':'CT')},400)};origStart.call(st)}}
+  else{applyMode();var oS=sideSelect;sideSelect=function(cb){sideSelect=oS;oS(cb);setTimeout(function(){sdPick(Math.random()<.5?'T':'CT')},400)};origStart.call(st)}}
 st.onclick=function(e){if(armed||started||FX.sent)return origStart.call(st,e);startGame()};
 
 var css=document.createElement('style');css.textContent=
@@ -6839,7 +6844,12 @@ card.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4
 st.parentNode.insertBefore(card,st);
 card.querySelector('b').textContent=L('ranked');
 var sub=card.querySelector('small'),x=card.querySelector('button');x.title=L('back');x.setAttribute('aria-label',L('back'));x.onclick=function(){back('')};
-if(!PVP)sub.textContent=L('info',LVL);
+if(!PVP)sub.textContent=L(DUEL?'infoduel':'info',LVL);
+/* дуель: вибір карти прямо в картці */
+if(DUEL){var maps=document.createElement('div');maps.style.cssText='display:flex;gap:6px;margin-top:6px';
+  var pick=function(m){if(started||connBusy||sideSel||armed)return;CFG.d1map=m;applyMode();save();[].forEach.call(maps.children,function(b){var on=b.dataset.m===m;b.setAttribute('aria-pressed',on);b.style.background=on?'#ff5500':'transparent'})};
+  ['arena','depot'].forEach(function(m){var b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=m.toUpperCase();b.style.cssText='width:auto;padding:0 12px;font-weight:700';b.onclick=function(){pick(m)};maps.appendChild(b)});
+  card.querySelector('span').appendChild(maps);pick(CFG.d1map==='depot'?'depot':'arena')}
 var t0=Date.now(),joined=false;
 function tick(){
   document.body.classList.toggle('fxq',!FX.sent);
