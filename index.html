@@ -2927,10 +2927,10 @@ function human(tm,wpn,vr){
     /* gdy = how far the weapon is pulled towards the body; every hand target sits on the real grip, within arm reach */
     gdy=knife?.14:pistol?.04:.2,RT=knife?[gx-.03,-.69+gdy,-.02]:[gx,-.60+gdy,.07],gname=wpn&&(GMT[wpn.n]||wpn.knife)?wpn.n:(t?'AK-47':'M4A1'),R1=[1.35,0,0],R0=knife?[.12,0,-.09]:[1.15,0,0],lt=knife?null:hRot(pistol?[gx-.02,-.57,.09]:[gx,-.63,.05],R1);
   /* knife, CS2 style: fist low by the waist, reverse grip, blade down out of the fist, ring on top. Directions are in torso space */
-    KA=[0,-Math.cos(.45),-Math.sin(.45)],KU=[0,Math.sin(.45),-Math.cos(.45)],KN=[-1,0,0],KC=[.05,-.43,-.23],
+  const KA=[0,-Math.cos(.45),-Math.sin(.45)],KU=[0,Math.sin(.45),-Math.cos(.45)],KNhand=[-1,0,0],KC=[.05,-.43,-.23],
     skg=mpGunModel(knife?Object.assign({},wpn,{mp:1}):wpn),elbows=[],guns=[],wrists=[];
   const arms=[-1,1].map(s=>{const rot=s>0?R1:R0,p=joint(spine,s*SHX,.47,0);p.rotation.set(rot[0],rot[1],rot[2]);p.userData.free=knife&&s<0;
-    const free=knife&&s<0,KH=knife&&s>0,loc=v=>hRot(v,rot,true),Th=KH?loc(KC.map((v,i)=>v-KU[i]*.045-KN[i]*.02)):s>0?RT:free?[0,-.64,-.02]:hRot([lt[0]+SHX*2,lt[1],lt[2]],rot,true),dl=Math.hypot(...Th),Wr=Th.map(v=>v-v/dl*.06),pole=free?[-.2,0,1]:KH?loc([.35,-.2,1]):hRot([s*.55,-1,.45],rot,true),{E,W}=hIK(KH?loc(KC.map((v,i)=>v-KU[i]*.085-KN[i]*.02)):Wr,.34,.33,pole),Hd=KH?Th:Th.map((v,k)=>W[k]+(v-W[k])*Math.min(1,.065/(Math.hypot(Th[0]-W[0],Th[1]-W[1],Th[2]-W[2])||1))),fd=[Hd[0]-W[0],Hd[1]-W[1],Hd[2]-W[2]],HF=KH?[loc(KA),loc(KU),loc(KN)]:null;
+    const free=knife&&s<0,KH=knife&&s>0,loc=v=>hRot(v,rot,true),Th=KH?loc(KC.map((v,i)=>v-KU[i]*.045-KNhand[i]*.02)):s>0?RT:free?[0,-.64,-.02]:hRot([lt[0]+SHX*2,lt[1],lt[2]],rot,true),dl=Math.hypot(...Th),Wr=Th.map(v=>v-v/dl*.06),pole=free?[-.2,0,1]:KH?loc([.35,-.2,1]):hRot([s*.55,-1,.45],rot,true),{E,W}=hIK(KH?loc(KC.map((v,i)=>v-KU[i]*.085-KNhand[i]*.02)):Wr,.34,.33,pole),Hd=KH?Th:Th.map((v,k)=>W[k]+(v-W[k])*Math.min(1,.065/(Math.hypot(Th[0]-W[0],Th[1]-W[1],Th[2]-W[2])||1))),fd=[Hd[0]-W[0],Hd[1]-W[1],Hd[2]-W[2]],HF=KH?[loc(KA),loc(KU),loc(KNhand)]:null;
     const el=joint(p,E[0],E[1],E[2]);elbows.push(el);wrists.push([W[0]-E[0],W[1]-E[1],W[2]-E[2]]);const akey=KEY+s+gname+(knife?'k':pistol?'p':'r')+(HGL?'g':'');
     grp(p,'uarm'+akey,()=>{const{L,a,p:P}=mk(),off=pole.map(v=>v*.045),m1=E.map(v=>v*.52);
       a(El(.073,.078,.074,12,9),sh,-s*.006,-.004,0);P(tube([0,0,0],E,[[0,.07],[.18,.073,.03],[.42,.064],[.66,.056,.03],[.82,.061,.12],[.92,.054,.06],[1,.056]],sh,S,s+vr));
