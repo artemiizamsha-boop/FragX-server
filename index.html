@@ -257,7 +257,7 @@ body.touch #feed{top:64px;right:8px;max-width:46vw}body.touch #rt .rc{min-width:
 #menub{position:fixed;top:6px;right:8px;width:40px;height:36px;align-items:center;justify-content:center;background:var(--panel);font-size:22px;font-weight:700;border:2px solid rgba(241,230,207,.4)}
 
 /* loading screen + connecting window */
-#loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#ffae00;overflow:hidden;transition:opacity 1.9s cubic-bezier(.4,0,.2,1)}
+#loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#ffae00;overflow:hidden;transition:opacity .8s cubic-bezier(.4,0,.2,1)}
 #loader.out{opacity:0;pointer-events:none}
 .ld-in{width:auto;max-width:100vw;text-align:center;animation:ldZoom 4.2s 2.3s cubic-bezier(.45,0,.3,1) forwards;will-change:transform}
 .ld-in h1{margin:0;color:#0a0a0a;font-family:"Chakra Petch","Orbitron","Rajdhani","Trebuchet MS",Arial,sans-serif;font-weight:700;font-style:italic;font-size:clamp(32px,7.5vw,76px);letter-spacing:.07em;line-height:1;white-space:nowrap;text-transform:none;animation:ldIn 2.3s both;will-change:transform,opacity}
@@ -4020,8 +4020,8 @@ const dpb=document.createElement('div');dpb.id='dpb';dpb.style.cssText='position
 dpb.innerHTML='<div id="dpl"></div><div style="height:8px;background:rgba(0,0,0,.6);border:1px solid #000"><i id="dpi" style="display:block;height:100%;width:0;background:#e8a33d"></i></div>';document.body.appendChild(dpb);
 function setDropBar(p){dpb.style.display=p>0?'block':'none';$('dpi').style.width=Math.min(100,p*100)+'%';$('dpl').textContent=t('bdd');const w=$('wsw'),k=Math.min(100,p*100);if(w)w.style.background=p>0?'linear-gradient(to top,rgba(232,163,61,.85) '+k+'%,rgba(20,17,13,.5) '+k+'%)':''}
 function wsEnd(){const h=wsH;wsH=null;setDropBar(0);if(h&&!h.done&&performance.now()-h.t<HOLD_T){if(h.id==='q')nextW();else wsTap(h.x,h.y)}}
-/* tap on the weapon panel: the swap arrow switches, the rest plays the inspect animation (any weapon) */
-function wsTap(x,y){const r=$('wsw').getBoundingClientRect();if(x!=null&&x>r.right-r.width*.34&&y<r.top+r.height*.52){nextW();return}const w=WP[cur];if(GRC.sel||C4H||!w){nextW();return}startInspect()}
+/* tap anywhere on the weapon panel = reload (Standoff style); knife / grenade / bomb in hand: switches weapon */
+function wsTap(x,y){const w=WP[cur];if(w&&!GRC.sel&&!C4H&&!w.melee)reload();else nextW()}
 function dropTick(dt){const d=BOMB.dp,tm=performance.now()/1000;
   if(d){d.cd=Math.max(0,d.cd-dt);d.led.material.emissiveIntensity=(tm%1)<.15?3.5:.1;
     if(BOMB.s!=='carried'){scene.remove(d.g);BOMB.dp=null}
@@ -4692,7 +4692,7 @@ function hurtBot(b,d,hs,jump,w,wb,pn,ns,sm,bl){b.st='combat';b.tgt=[P.x,P.z];b.l
   if(b.carry){b.carry=false;if(bots.length&&BOMB.s==='carried')giveBomb(bots[0])}
   if(GG)ggKill(b);else if(!TR&&!bots.length&&!buyActive&&!roundOver){if(GM==='duel')endRound(team,'bel');else if(team==='T')endRound('T','bel');else if(BOMB.s!=='planted')endRound('CT','bel')}
   upd()}
-function reload(){if(GRC.sel||C4H)return;const w=WP[cur];if(TR&&w&&!w.melee)w.res=Math.max(w.res,w.mag*3);if(P.reload>0||w.melee||w.res<=0||w.a===w.mag)return;insStop();unscope();P.reload=w.rt;P.rw=w;sRl(w);upd()}
+function reload(){if(GRC.sel||C4H)return;const w=WP[cur];if(!w)return;if(TR&&w&&!w.melee)w.res=Math.max(w.res,w.mag*3);if(P.reload>0||w.melee||w.res<=0||w.a===w.mag)return;insStop();unscope();P.reload=w.rt;P.rw=w;sRl(w);upd()}
 function hurtPlayer(d,name){if(!P.alive||(GG&&P.inv>0)||DEV.god)return;actProg=0;if((P.arm||0)>0){const ab=d*(P.hel?.62:.5);P.arm=Math.max(0,P.arm-ab);d-=ab;if(P.arm<=0)P.hel=false;updArm()}
   P.hp-=d;P.killer=name;const e=$('dmg');e.style.opacity=1;setTimeout(()=>e.style.opacity=0,120);sHurt();
   if(P.hp<=0&&P.alive){sDie();if(!MP.on){const kb=bots.find(b=>b.name===name);if(kb)feedKill({k:name,ty:wkey(kb.wd),v:myName(),vm:1,dead:1})}stopRl();unscope();P.hp=0;P.alive=false;S_.d++;T.fire=false;held=false;actProg=0;lastKill={n:name,r:P.round,k:S_.k,h:S_.hs,j:S_.jk};if(ECON()){const kb=bots.find(b=>b.name===name);if(kb)ecoBotKill(kb)}
@@ -6417,7 +6417,7 @@ function ldRun(){const L=$('loader'),bar=$('ldb'),txt=$('ldt'),t0=performance.no
   bar.style.animation='none';bar.style.transform='scaleX(.6)';txt.textContent=t('ld_snd');
   const iv=setInterval(()=>{const q=need(),now=performance.now()-t0,snd=ac?q.done/q.total:1,p=.6+.4*snd;
     bar.style.transform='scaleX('+p+')';
-    if((snd>=1&&fontsOk&&(performance.now()-(window.__ldGo||t0))>4300)||now>11000){clearInterval(iv);L.classList.add('out');setTimeout(()=>L.remove(),2000)}},80)}
+    if(((snd>=1&&fontsOk&&(performance.now()-(window.__ldGo||t0))>3000)||now>9000)&&(window.__menuReady||now>20000)){clearInterval(iv);L.classList.add('out');setTimeout(()=>L.remove(),900)}},80)}
 /* ===== init ===== */
 /* ===== Duel 2x2 (unranked): texts ===== */
 {const X={uk:{gm_duel2:'Дуель 2×2',gm_duel2_s:'Без рейтингу · 2 на 2 · до 5 раундів',duel2_n:'Ви з напарником проти двох ботів на тій самій компактній арені. Звання не змінюється: просто для гри.',cn_md_d2:'Без рейтингу · Дуель 2×2'},
@@ -8641,7 +8641,8 @@ body:not(.touch) #hud #ammo{pointer-events:auto!important;cursor:pointer}
 (function(){var W=document.getElementById('wsw'),A_=document.getElementById('ammo');
 A_.addEventListener('click',function(e){if(document.body.classList.contains('touch')||!P.alive||!started||buyActive)return;var r=A_.getBoundingClientRect(),w=WP[cur];if(e.clientX>r.right-r.width*.34&&e.clientY<r.top+r.height*.52||GRC.sel||C4H||!w)nextW();else startInspect()});
 setInterval(function(){try{if(!started)return;var w=WP[cur],n=C4H?'C4':w?wname(w):'';if(W.dataset.n!==n)W.dataset.n=n;
- if(!W.querySelector('.swi')){var i=document.createElement('i');i.className='swi';i.style.fontStyle='normal';i.textContent='\u21bb';W.appendChild(i)}}catch(e){}},120)})();
+
+ var o=W.querySelector('.swi');if(o)o.remove();}catch(e){}},120)})();
 </script>
 <style id="rarity-line">
 /* the line under the weapon panel = rarity of the skin in hand */
@@ -8759,5 +8760,6 @@ setInterval(()=>{sync();if(document.body.classList.contains('lodon')&&(started||
 setSide(CFG.mside);
 })();
 </script>
+<script>window.__menuReady=1</script>
 </body>
 </html>
