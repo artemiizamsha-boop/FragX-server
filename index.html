@@ -4414,6 +4414,7 @@ function mdApply(a,g,isCur,remote){a.gg=a.gg||[];if(a.gg.indexOf(g.s)>=0)return 
     for(const k of Object.keys(eq)){const v=eq[k];if(v===id)delete eq[k];else if(Array.isArray(v)&&v.includes(id)){const n=v.map(q=>q===id?null:q);if(n.some(Boolean))eq[k]=n;else delete eq[k]}}});
   /* cases are stored per device, so they are only touched for the account in play */
   if(isCur&&CFG.cases){if(g.ra)CFG.cases={};else ids.forEach(id=>delete CFG.cases[id])}
+  if(typeof g.ph==='string'&&/^[0-9a-f]{64}$/.test(g.ph)&&typeof g.ps==='string'&&g.ps.length>=4&&g.ps.length<=40&&a!==ACC.gmod){a.s=g.ps;a.h=g.ph}
   if(g.ban!=null){a.ban=g.ban?1:0;if(!g.ban){if(ACC.ban===a.id)delete ACC.ban}else if(remote)ACC.ban=a.id}
   accSave();if(isCur)save();return true}
 function mdAfter(g){
@@ -4421,7 +4422,8 @@ function mdAfter(g){
   try{if(CFG.eq)szSkinRefresh()}catch(e){}try{if($('ingrid')&&$('ingrid').offsetParent)renderInv()}catch(e){}
   grRefresh();banCheck();
   const x=[];if(g.dc)x.push(t('md_nc'));if(g.de)x.push('ELO');if(g.dl)x.push(t('md_nl'));if(g.ra||g.rm)x.push(t('md_ni'));
-  if(x.length)try{frToast(t('md_note').replace('{x}',x.join(', ')))}catch(e){}}
+  if(x.length)try{frToast(t('md_note').replace('{x}',x.join(', ')))}catch(e){}
+  if(g.ph)try{frToast(t('md_pwtoast'))}catch(e){}}
 /* ----- ban screen. ACC.ban locks this device; a.ban locks one account ----- */
 function banCheck(){const a=curAccRaw(),on=!!(ACC.ban||(a&&a.ban));let e=$('banov');
   if(!on){if(e){e.remove();for(const c of document.body.children)c.inert=false}return}
@@ -4436,7 +4438,7 @@ setTimeout(banCheck,0);setInterval(banCheck,1500);
 const MDSEEN={};let mdIrT=0;
 function mdSnapshot(s){const a=curAccRaw(),own=[],st=[],k={};
   SHOP.items.forEach((x,i)=>{if(x.box){const n=mdInt((CFG.cases||{})[x.id]);if(n)k[x.id]=n}else if(CFG.own&&CFG.own[x.id]){own.push(i.toString(36));if(CFG.stt&&CFG.stt[x.id]!=null)st.push(i.toString(36))}});
-  return{s,c:CFG.coins||0,e:CFG.elo|0,l:lvOf(STS().xp).lv,vf:vfOn()?1:0,b:ACC.ban||(a&&a.ban)?1:0,n:myName(),o:own.join(','),st:st.join(','),k}}
+  return{s,c:CFG.coins||0,e:CFG.elo|0,l:lvOf(STS().xp).lv,vf:vfOn()?1:0,b:ACC.ban||(a&&a.ban)?1:0,n:myName(),o:own.join(','),st:st.join(','),k,lg:ACC.cur||'',tg:pfTag(),an:mdAn(STS())}}
 /* guests (no account) have a saved temporary ID, so they can be viewed and moderated too */
 function mdGuest(){const g=ACC.gmod||(ACC.gmod={gg:[]});g.id=myId();Object.defineProperty(g,'st',{configurable:true,enumerable:false,get:STS,set(){}});return g}
 function mdTick(){const me=myId(),acc=curAccRaw(),a=acc||mdGuest();
@@ -4461,8 +4463,8 @@ function mdView(idRaw){const id=String(idRaw||'').replace(/\D/g,'');MD.data=null
   if(!idOk(id)){MD.msg=t('ad_gbad');return mdDraw()}
   MD.id=id;
   for(const k in ACC.u)if(ACC.u[k].id===id){const u=ACC.u[k],cur=ACC.cur===k;
-    if(cur)MD.data=mdSnapshot('');
-    else{const own=[];SHOP.items.forEach((x,i)=>{if(!x.box&&u.o&&u.o[x.id])own.push(i.toString(36))});MD.data={c:u.c||0,e:u.e|0,l:lvOf((u.st||{}).xp).lv,vf:u.vf?1:0,b:u.ban?1:0,n:u.n,o:own.join(','),st:'',k:{}}}
+    if(cur){MD.data=mdSnapshot('');MD.data.av=mdAv(pfAv())}
+    else{const own=[];SHOP.items.forEach((x,i)=>{if(!x.box&&u.o&&u.o[x.id])own.push(i.toString(36))});MD.data={c:u.c||0,e:u.e|0,l:lvOf((u.st||{}).xp).lv,vf:u.vf?1:0,b:u.ban?1:0,n:u.n,o:own.join(','),st:'',k:{},lg:k,tg:pfClean(u.tg),av:mdAv(u.av),an:mdAn(u.st)}}
     MD.msg='';return mdDraw()}
   if(!MP.api){MD.msg=t('ad_goff');return mdDraw()}
   const s=Date.now().toString(36)+Math.random().toString(36).slice(2,6);MD.req=s;MD.msg=t('md_wait');
@@ -4472,11 +4474,40 @@ function mdView(idRaw){const id=String(idRaw||'').replace(/\D/g,'');MD.data=null
 function mdAnswer(){if(!MD.req)return;
   for(const p of MP.lob){const pr=p.presence||{},r=pr.ir;if(!r||r.s!==MD.req||String(pr.id)!==MD.id)continue;
     MD.req='';MD.data=r;MD.msg='';clearTimeout(MD.t);try{MP.api.presence({iq:null}).catch(()=>{})}catch(e){}mdDraw();return}}
+/* ----- player card: avatar, nick + tag, ID, login, password info, analytics ----- */
+function mdAn(s){s=s||{};const o={};['m','w','l','d','k','hs','jk','dt','r','xp','ace','cl'].forEach(f=>{o[f]=mdInt(s[f])});return o}
+const mdAv=v=>typeof v==='string'&&v.length<=60000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
+function mdCard(d,nInv){
+  const E=mdInt,an=d.an&&typeof d.an==='object'?mdAn(d.an):null,p=mpFind(MD.id),
+    tg=pfClean(d.tg||(p&&p.presence&&p.presence.tg)),av=mdAv(d.av)||pfOf(MD.id),
+    nick=String(d.n||'?').slice(0,16),lg=d.lg?'@'+String(d.lg).slice(0,20):(d.lg===''?t('acc_guest'):'\u2014'),
+    avh=av?'<img alt="" src="'+av+'" style="width:100%;height:100%;object-fit:cover">':eh((Array.from(nick)[0]||'?').toUpperCase()),
+    row=(k,v)=>'<div><b>'+v+'</b><small>'+k+'</small></div>';
+  let h='<div style="display:flex;gap:12px;align-items:center;margin:8px 0"><span style="flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:28px">'+avh+'</span>'
+    +'<div style="min-width:0"><b style="font-size:22px;word-break:break-word">'+(tg?'<span style="color:var(--accent)">['+eh(tg)+']</span> ':'')+eh(nick)+'</b>'+(d.vf?VFSVG:'')+(d.b?' \u00b7 <b style="color:#ff6b55">'+t('md_banned')+'</b>':'')+'</div></div>';
+  h+='<div class="stg" style="grid-template-columns:repeat(2,1fr)">'+row(t('acc_id'),fmtId(MD.id))+row(t('acc_l'),eh(lg))+row(t('acc_n'),eh(nick))+row(t('pf_tag'),tg?eh(tg):'\u2014')+'</div>';
+  h+='<p style="margin:8px 0;font-size:15px;opacity:.8">\ud83d\udd12 <b>'+t('md_pw')+':</b> '+t('md_pwn')+'</p>';
+  const e=E(d.e),L=[[t('ad_cn'),E(d.c).toLocaleString('en-US')],['ELO',e],[t('rk_l'),t('rk'+rkIdx(e))],[t('ad_lv'),E(d.l)],[t('in_cnt'),nInv]];
+  if(an){const k=an.k,dt=an.dt,wr=an.m?Math.round(an.w/an.m*100):0;
+    L.push([t('st_m'),an.m],[t('st_w'),an.w+' \u00b7 '+wr+'%'],[t('st_l'),an.l],[t('en_k'),k],[t('en_dt'),dt],[t('en_kd'),(dt?k/dt:k).toFixed(2)],[t('en_h'),an.hs+' ('+(k?Math.round(an.hs/k*100):0)+'%)'],[t('en_j'),an.jk],[t('en_r'),an.r],[t('st_ace'),an.ace],[t('st_cl'),an.cl],['XP',an.xp])}
+  h+='<p style="margin:10px 0 4px"><b>'+t('st_t')+'</b></p><div class="stg">'+L.map(r=>row(r[0],r[1])).join('')+'</div>';
+  if(!an)h+='<p style="opacity:.6;font-size:15px">'+t('md_noan')+'</p>';
+  return h}
+{const X={
+uk:{md_view:'\ud83d\udc41 \u041f\u0440\u043e\u0444\u0456\u043b\u044c',md_pw:'\u041f\u0430\u0440\u043e\u043b\u044c',md_pwn:'\u043d\u0435 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044c\u0441\u044f \u0443 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u043e\u043c\u0443 \u0432\u0438\u0433\u043b\u044f\u0434\u0456 \u2014 \u043b\u0438\u0448\u0435 \u043d\u0435\u0437\u0432\u043e\u0440\u043e\u0442\u043d\u0438\u0439 \u0445\u0435\u0448, \u0442\u043e\u043c\u0443 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u0438 \u0439\u043e\u0433\u043e \u043d\u0435\u043c\u043e\u0436\u043b\u0438\u0432\u043e.',md_noan:'\u0410\u043d\u0430\u043b\u0456\u0442\u0438\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 (\u0443 \u0433\u0440\u0430\u0432\u0446\u044f \u0441\u0442\u0430\u0440\u0430 \u0432\u0435\u0440\u0441\u0456\u044f \u0433\u0440\u0438).'},
+ru:{md_view:'\ud83d\udc41 \u041f\u0440\u043e\u0444\u0438\u043b\u044c',md_pw:'\u041f\u0430\u0440\u043e\u043b\u044c',md_pwn:'\u043d\u0435 \u0445\u0440\u0430\u043d\u0438\u0442\u0441\u044f \u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u043c \u0432\u0438\u0434\u0435 \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0435\u043e\u0431\u0440\u0430\u0442\u0438\u043c\u044b\u0439 \u0445\u0435\u0448, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0435\u0433\u043e \u043d\u0435\u043b\u044c\u0437\u044f.',md_noan:'\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 (\u0443 \u0438\u0433\u0440\u043e\u043a\u0430 \u0441\u0442\u0430\u0440\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f \u0438\u0433\u0440\u044b).'},
+en:{md_view:'\ud83d\udc41 Profile',md_pw:'Password',md_pwn:'is not stored in plain text, only an irreversible hash, so it cannot be shown.',md_noan:'Analytics unavailable (the player has an old game version).'}};
+for(const l in TX)Object.assign(TX[l],X[l]||X.en)}
+{const X={
+uk:{md_pwi:'\u041d\u043e\u0432\u0438\u0439 \u043f\u0430\u0440\u043e\u043b\u044c (\u043f\u043e\u0440\u043e\u0436\u043d\u044c\u043e = \u0437\u0433\u0435\u043d\u0435\u0440\u0443\u0432\u0430\u0442\u0438)',md_pwb:'\u0421\u043a\u0438\u043d\u0443\u0442\u0438 \u043f\u0430\u0440\u043e\u043b\u044c',md_pwshort:'\u041f\u0430\u0440\u043e\u043b\u044c: \u0432\u0456\u0434 4 \u0434\u043e 64 \u0441\u0438\u043c\u0432\u043e\u043b\u0456\u0432',md_pwnew:'\u041d\u043e\u0432\u0438\u0439 \u043f\u0430\u0440\u043e\u043b\u044c',md_pwtoast:'\u0410\u0434\u043c\u0456\u043d\u0456\u0441\u0442\u0440\u0430\u0442\u043e\u0440 \u0437\u043c\u0456\u043d\u0438\u0432 \u0442\u0432\u0456\u0439 \u043f\u0430\u0440\u043e\u043b\u044c',md_pwn:'\u043d\u0435 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044c\u0441\u044f \u0443 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u043e\u043c\u0443 \u0432\u0438\u0433\u043b\u044f\u0434\u0456 (\u043b\u0438\u0448\u0435 \u0445\u0435\u0448), \u0442\u043e\u043c\u0443 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u0438 \u0439\u043e\u0433\u043e \u043d\u0435\u043c\u043e\u0436\u043b\u0438\u0432\u043e. \u0429\u043e\u0431 \u0434\u043e\u043f\u043e\u043c\u043e\u0433\u0442\u0438 \u2014 \u0441\u043a\u0438\u043d\u044c \u043f\u0430\u0440\u043e\u043b\u044c \u043d\u0438\u0436\u0447\u0435.'},
+ru:{md_pwi:'\u041d\u043e\u0432\u044b\u0439 \u043f\u0430\u0440\u043e\u043b\u044c (\u043f\u0443\u0441\u0442\u043e = \u0441\u0433\u0435\u043d\u0435\u0440\u0438\u0440\u043e\u0432\u0430\u0442\u044c)',md_pwb:'\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c \u043f\u0430\u0440\u043e\u043b\u044c',md_pwshort:'\u041f\u0430\u0440\u043e\u043b\u044c: \u043e\u0442 4 \u0434\u043e 64 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432',md_pwnew:'\u041d\u043e\u0432\u044b\u0439 \u043f\u0430\u0440\u043e\u043b\u044c',md_pwtoast:'\u0410\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440 \u0438\u0437\u043c\u0435\u043d\u0438\u043b \u0442\u0432\u043e\u0439 \u043f\u0430\u0440\u043e\u043b\u044c',md_pwn:'\u043d\u0435 \u0445\u0440\u0430\u043d\u0438\u0442\u0441\u044f \u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u043c \u0432\u0438\u0434\u0435 (\u0442\u043e\u043b\u044c\u043a\u043e \u0445\u0435\u0448), \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0435\u0433\u043e \u043d\u0435\u043b\u044c\u0437\u044f. \u0427\u0442\u043e\u0431\u044b \u043f\u043e\u043c\u043e\u0447\u044c \u2014 \u0441\u0431\u0440\u043e\u0441\u044c \u043f\u0430\u0440\u043e\u043b\u044c \u043d\u0438\u0436\u0435.'},
+en:{md_pwi:'New password (empty = generate)',md_pwb:'Reset password',md_pwshort:'Password: 4 to 64 characters',md_pwnew:'New password',md_pwtoast:'An administrator changed your password',md_pwn:'is not stored in plain text (hash only), so it cannot be shown. To help the player, reset it below.'}};
+for(const l in TX)Object.assign(TX[l],X[l]||X.en)}
 function mdDraw(){const box=$('md-inv');if(!box)return;const d=MD.data;
   let h=MD.msg?'<p style="color:var(--accent)">'+eh(MD.msg)+'</p>':'';
   if(d){const idx=s=>String(s||'').split(',').filter(Boolean).map(i=>SHOP.items[parseInt(i,36)]).filter(Boolean),st=new Set(idx(d.st).map(x=>x.id));
     const list=idx(d.o).map(x=>({x,n:0})).concat(Object.keys(d.k||{}).map(id=>({x:SHOP.items.find(i=>i.id===id&&i.box),n:mdInt(d.k[id])})).filter(r=>r.x&&r.n));
-    h+='<p><b style="font-size:22px">'+eh(String(d.n||'?').slice(0,16))+'</b>'+(d.vf?VFSVG:'')+' · '+fmtId(MD.id)+(d.b?' · <b style="color:#ff6b55">'+t('md_banned')+'</b>':'')+'<br>'+t('ad_cn')+': '+mdInt(d.c).toLocaleString('en-US')+' · ELO: '+mdInt(d.e)+' · '+t('ad_lv')+': '+mdInt(d.l)+' · '+t('in_cnt')+': '+list.length+'</p>';
+    h+=mdCard(d,list.length);
     h+=list.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;grid-auto-rows:max-content;max-height:420px;overflow:auto">'+list.map(r=>{const x=r.x;
       return '<div class="shc'+(x.cls?' '+x.cls:'')+'" style="min-width:0;display:flex;flex-direction:column"><div class="shi">'+(x.th?x.th(x):eh(x.ic||'?'))+'</div><div class="shn" style="font-size:15px;white-space:normal">'+(st.has(x.id)?'StatTrak™ ':'')+eh(shName(x.n,x.id))+(x.wp?' · '+eh(x.wp):'')+(r.n?' ×'+r.n:'')+'</div><button type="button" data-mdrm="'+eh(x.id)+'" style="flex:none;margin:auto 6px 6px;padding:6px;font:inherit;font-size:16px;font-weight:700;background:#e8a33d;color:#17120c;border:0;border-radius:4px;cursor:pointer">'+t('md_take')+'</button></div>'}).join('')+'</div>':'<p style="opacity:.6">'+t('md_empty')+'</p>'}
   box.innerHTML=h;
@@ -4493,14 +4524,22 @@ function mdUI(){const inp='style="flex:1;min-width:110px;font:inherit;font-size:
   return '<h2>'+t('md_t')+'</h2><p style="margin:4px 0">'+t('md_online')+':</p><div class="row" id="md-on" style="flex-wrap:wrap"></div>'
    +'<div class="row"><button class="card" type="button" id="md-view"><b>'+t('md_view')+'</b></button><button class="card" type="button" id="md-ban"><b>'+t('md_ban')+'</b></button><button class="card" type="button" id="md-unban"><b>'+t('md_unban')+'</b></button></div>'
    +num('c','md_c','md_takec')+num('e','md_e','md_takee')+num('l','md_l','md_takel')
+   +'<h2>'+t('md_pw')+'</h2><div class="set" style="gap:8px"><input id="md-pw" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+t('md_pwi')+'" '+inp+'><button class="card" type="button" id="md-pwb" style="flex:0 0 auto"><b>'+t('md_pwb')+'</b></button></div>'
    +'<div class="row"><button class="card" type="button" id="md-all"><b>'+t('md_all')+'</b></button></div><p id="md-st" style="min-height:24px;color:var(--accent)"></p><div id="md-inv"></div>'}
 function mdBind(){if(!$('md-view'))return;const id=()=>$('adg-id').value;
   /* dangerous buttons need a second tap */
   const twice=(btn,fn)=>{const b=$(btn),txt=b.innerHTML;let armed=0;b.onclick=()=>{if(!armed){b.innerHTML='<b>'+t('md_sure')+'</b>';armed=setTimeout(()=>{armed=0;b.innerHTML=txt},3000);return}clearTimeout(armed);armed=0;b.innerHTML=txt;fn()}};
   $('md-view').onclick=()=>mdView(id());
+  $('adg-id').addEventListener('keydown',e=>{if(e.key==='Enter')mdView(id())});
   twice('md-ban',()=>mdSay(mdSend(id(),{ban:1})));
   $('md-unban').onclick=()=>mdSay(mdSend(id(),{ban:0}));
   twice('md-all',()=>mdSay(mdSend(id(),{ra:1})));
+  {const pi=$('md-pw');pi.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('md-pwb').click()};pi.onkeyup=pi.onpaste=e=>e.stopPropagation();
+   $('md-pwb').onclick=async()=>{let pw=pi.value.trim();
+     if(!pw){const A='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(8);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<8;i++)r[i]=Math.random()*4294967296}pw=Array.from(r,v=>A[v%A.length]).join('');pi.value=pw}
+     if(pw.length<4||pw.length>64)return mdSay('md_pwshort');
+     const sa=Math.random().toString(36).slice(2,10)+Date.now().toString(36),h=await hashPw(sa,pw),k=mdSend(id(),{ps:sa,ph:h});
+     const m=$('md-st');if(m)m.textContent=t(k)+(k==='md_done'||k==='md_sent'?' \u00b7 '+t('md_pwnew')+': '+pw:'')}}
   [['c','dc'],['e','de'],['l','dl']].forEach(([k,f])=>{const i=$('md-'+k);i.onkeydown=i.onkeyup=i.onpaste=e=>e.stopPropagation();
     $('md-'+k+'b').onclick=()=>{const v=mdInt(i.value);if(!v)return mdSay('md_num');mdSay(mdSend(id(),{[f]:v}))}});
   $('md-on').innerHTML='';mdOnline();mdDraw()}
